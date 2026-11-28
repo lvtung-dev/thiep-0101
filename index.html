@@ -1,0 +1,479 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Ngọc Châu & Thanh Trúc · 01.01.2027</title>
+<meta name="description" content="Trân trọng kính mời đến dự Lễ Thành Hôn">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Ngọc Châu & Thanh Trúc · 01.01.2027">
+<meta property="og:description" content="Trân trọng kính mời đến dự Lễ Thành Hôn">
+<meta property="og:url" content="https://lvtung-dev.github.io/thiep-0101/">
+<meta property="og:image" content="https://lvtung-dev.github.io/thiep-0101/img/og.jpg">
+<meta property="og:image:type" content="image/jpeg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="robots" content="noindex">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='15' fill='%237d1d2c'/%3E%3Ctext x='16' y='21' font-size='13' text-anchor='middle' fill='%23f6efe4' font-family='Georgia'%3EC%26T%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Great+Vibes&family=Be+Vietnam+Pro:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="preload" as="image" href="img/hero.jpg">
+<style>
+:root {
+  color-scheme: light;
+  --bg: #f6efe4; --bg-2: #efe5d6; --card: #fffaf2;
+  --text: #2b211c; --muted: #6f6157; --line: rgba(80, 52, 38, .16);
+  --wine: #7d1d2c; --wine-soft: #a8394b; --on-wine: #fbf5ec;
+  --moss: #55603f; --gold: #86602f;
+  --on-photo: #fbf5ec; --shade: rgba(22, 14, 10, .62);
+  --fs-xs: 12px; --fs-sm: 14px; --fs-md: 16px; --fs-lg: 20px; --fs-xl: 28px;
+  --fs-h2: clamp(34px, 6vw, 52px); --fs-h1: clamp(56px, 13vw, 112px);
+  --serif: "Cormorant Garamond", Georgia, serif;
+  --script: "Great Vibes", "Cormorant Garamond", cursive;
+  --sans: "Be Vietnam Pro", system-ui, sans-serif;
+  --r: 18px; --ease: cubic-bezier(.22, .8, .2, 1);
+}
+:root[data-look="b"] {
+  color-scheme: dark;
+  --bg: #12150e; --bg-2: #191d13; --card: #1f2418;
+  --text: #f3ead9; --muted: #c2b6a1; --line: rgba(233, 214, 180, .16);
+  --wine: #e8909d; --wine-soft: #f2b3bc; --on-wine: #2a1216;
+  --moss: #9fae84; --gold: #e2bf86;
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html { -webkit-text-size-adjust: 100%; }
+body { margin: 0; background: var(--bg); color: var(--text); font: 400 var(--fs-md)/1.6 var(--sans); }
+body.sealed { overflow: hidden; }
+img { display: block; max-width: 100%; }
+h1, h2, h3, p { margin: 0; }
+h2 { font: 500 var(--fs-h2)/1.1 var(--serif); text-wrap: balance; }
+.kicker { font-size: var(--fs-xs); letter-spacing: .28em; text-transform: uppercase; color: var(--gold); }
+.num { font-variant-numeric: lining-nums tabular-nums; }
+.wrap { width: min(100% - 40px, 980px); margin-inline: auto; }
+section { padding-block: 88px; }
+.center { text-align: center; }
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 48px; padding: 0 22px; border-radius: 999px; border: 1px solid var(--wine); color: var(--wine); background: transparent; font: 600 var(--fs-sm)/1 var(--sans); text-decoration: none; cursor: pointer; }
+.btn.solid { background: var(--wine); color: var(--on-wine); }
+.btn:focus-visible, input:focus-visible, textarea:focus-visible, .shot:focus-visible, .choice.is-focus { outline: 2px solid var(--gold); outline-offset: 3px; }
+svg.i { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+
+/* Envelope */
+.seal-screen { position: fixed; inset: 0; z-index: 50; display: grid; place-items: center; padding: 24px; background: #1d140f; cursor: pointer; transition: opacity .8s var(--ease), visibility .8s; }
+.seal-screen::before { content: ""; position: absolute; inset: -40px; background: url(img/hero.jpg) center 30% / cover; filter: blur(18px) brightness(.45) saturate(.9); }
+.seal-screen.gone { opacity: 0; visibility: hidden; }
+.seal-inner { position: relative; display: grid; justify-items: center; gap: 28px; text-align: center; color: var(--on-photo); }
+.to-label { font-size: var(--fs-xs); letter-spacing: .3em; text-transform: uppercase; opacity: .8; }
+.to-name { font: italic 500 var(--fs-xl)/1.2 var(--serif); margin-top: 6px; text-wrap: balance; }
+.envelope { position: relative; width: min(78vw, 340px); aspect-ratio: 1.45; perspective: 900px; }
+.env-back, .env-front, .env-flap, .letter { position: absolute; inset: 0; border-radius: 6px; }
+.env-back { background: #e9dcc7; }
+.letter { z-index: 1; inset: 8px 14px; background: #fffaf2; border-radius: 4px; display: grid; place-items: center; transition: transform .9s var(--ease) .35s; }
+.letter span { font: 400 var(--fs-xl)/1 var(--script); color: #7d1d2c; }
+.env-front { z-index: 2; background: linear-gradient(160deg, #f1e6d3, #e3d3b9); clip-path: polygon(0 0, 50% 58%, 100% 0, 100% 100%, 0 100%); }
+.env-flap { background: linear-gradient(180deg, #e6d7bf, #d9c6a6); clip-path: polygon(0 0, 100% 0, 50% 66%); transform-origin: top; transition: transform .7s var(--ease); z-index: 3; }
+.wax { position: absolute; left: 50%; top: 60%; z-index: 4; width: 64px; height: 64px; margin: -32px 0 0 -32px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #a83246, #6d1424 70%); box-shadow: 0 4px 14px rgba(0,0,0,.35), inset 0 0 0 4px rgba(0,0,0,.12); display: grid; place-items: center; font: 600 var(--fs-md)/1 var(--serif); color: #f3d9c4; transition: opacity .4s; }
+.tap-hint { font-size: var(--fs-sm); opacity: .85; animation: breathe 2.4s ease-in-out infinite; }
+.opening .env-flap { transform: rotateX(180deg); z-index: 1; }
+.opening .wax { opacity: 0; }
+.opening .letter { z-index: 2; transform: translateY(-46%); }
+.opening .env-front { z-index: 3; }
+@keyframes breathe { 50% { opacity: .45; } }
+
+/* Hero */
+.hero { position: relative; min-height: 100vh; min-height: 100svh; display: grid; align-items: end; color: var(--on-photo); overflow: hidden; padding: 0; }
+.hero-photo { position: absolute; inset: 0; background: url(img/hero.jpg) center 28% / cover; transform-origin: 50% 35%; }
+.revealed .hero-photo { animation: drift 18s ease-out both; }
+.hero::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(0,0,0,0) 30%, rgba(22,14,10,.35) 55%, rgba(22,14,10,.72) 100%); }
+.hero-text { position: relative; z-index: 2; padding: 0 20px calc(64px + env(safe-area-inset-bottom)); text-align: center; width: 100%; }
+.hero .kicker { color: var(--on-photo); text-shadow: 0 1px 12px rgba(0,0,0,.5); }
+.names { font: 400 var(--fs-h1)/.95 var(--script); margin-top: 14px; text-shadow: 0 2px 24px rgba(0,0,0,.35); }
+.names .amp { display: block; font: italic 500 var(--fs-xl)/1.4 var(--serif); }
+.hero-date { margin-top: 18px; font: 500 var(--fs-lg)/1 var(--serif); letter-spacing: .32em; }
+.revealed .hero-text > * { animation: rise 1.1s var(--ease) both; }
+.revealed .hero-text > :nth-child(2) { animation-delay: .15s; }
+.revealed .hero-text > :nth-child(3) { animation-delay: .3s; }
+@keyframes drift { from { transform: scale(1.12); } to { transform: scale(1); } }
+@keyframes rise { from { opacity: 0; transform: translateY(18px); } }
+.petals { position: absolute; inset: 0; z-index: 1; pointer-events: none; overflow: hidden; }
+.petals i { position: absolute; top: 48%; width: 12px; height: 14px; border-radius: 70% 0 70% 0; background: linear-gradient(135deg, #b32d42, #6e1222); opacity: 0; animation: fall linear infinite; }
+@keyframes fall { 10% { opacity: .8; } 100% { transform: translate3d(var(--dx), 55vh, 0) rotate(540deg); opacity: 0; } }
+
+/* Invitation */
+.invite p.lead { font: italic 500 var(--fs-xl)/1.35 var(--serif); margin-top: 18px; text-wrap: balance; }
+.invite .guest { color: var(--wine); font-style: normal; font-weight: 600; }
+.couple { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-top: 48px; }
+.person { text-align: center; }
+.person img { width: 100%; height: auto; aspect-ratio: 3 / 4; object-fit: cover; object-position: 50% 30%; border-radius: 999px 999px var(--r) var(--r); }
+.person .role { margin-top: 16px; }
+.person h3 { font: 600 var(--fs-lg)/1.25 var(--serif); margin-top: 4px; text-wrap: balance; }
+.person .family { margin-top: 10px; font-size: var(--fs-sm); color: var(--muted); line-height: 1.7; }
+
+/* Event */
+.event { position: relative; color: var(--on-photo); overflow: hidden; }
+.event-bg { position: absolute; inset: 0; background: url(img/sun.jpg) center / cover; }
+.event::before { content: ""; position: absolute; inset: 0; z-index: 1; background: linear-gradient(180deg, rgba(20,14,10,.5), rgba(20,14,10,.78)); }
+.event .wrap { position: relative; z-index: 2; }
+.event .kicker { color: var(--on-photo); opacity: .85; }
+.ticket { margin: 28px auto 0; max-width: 460px; padding: 32px 24px; border-radius: var(--r); background: rgba(24, 16, 11, .38); border: 1px solid rgba(255, 245, 230, .28); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); text-align: center; }
+.ticket .day { font-size: var(--fs-sm); letter-spacing: .24em; text-transform: uppercase; }
+.ticket .date { font: 500 var(--fs-h2)/1 var(--serif); margin-top: 10px; }
+.ticket .lunar { font-size: var(--fs-sm); margin-top: 8px; opacity: .85; }
+.ticket hr { border: 0; border-top: 1px solid rgba(255, 245, 230, .28); margin: 22px 0; }
+.ticket .place { font: 600 var(--fs-lg)/1.3 var(--serif); }
+.ticket .addr { font-size: var(--fs-sm); margin-top: 6px; opacity: .85; }
+.ticket .time { margin-top: 16px; font-size: var(--fs-sm); }
+.ticket .count { margin-top: 22px; font: italic 500 var(--fs-lg)/1.2 var(--serif); }
+.ticket-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin-top: 24px; }
+.event .btn { border-color: rgba(255, 245, 230, .7); color: var(--on-photo); }
+.event .btn.solid { background: var(--on-photo); color: #2b211c; border-color: var(--on-photo); }
+
+/* Album */
+.album-grid { columns: 2; column-gap: 10px; margin-top: 36px; }
+.shot { display: block; width: 100%; margin: 0 0 10px; padding: 0; border: 0; border-radius: 12px; overflow: hidden; break-inside: avoid; cursor: zoom-in; background: var(--bg-2); }
+.shot img { width: 100%; height: auto; transition: transform .6s var(--ease); }
+@media (hover: hover) { .shot:hover img { transform: scale(1.03); } }
+dialog.viewer { padding: 0; border: 0; background: transparent; max-width: 100vw; max-height: 100vh; }
+dialog.viewer::backdrop { background: rgba(10, 7, 5, .92); }
+dialog.viewer img { max-width: 96vw; max-height: 88vh; border-radius: 8px; }
+.viewer-close { position: fixed; top: calc(12px + env(safe-area-inset-top)); right: 12px; width: 48px; height: 48px; border-radius: 50%; border: 0; background: rgba(255,255,255,.14); color: #fff; font-size: var(--fs-xl); line-height: 1; cursor: pointer; }
+
+/* RSVP */
+.rsvp { background: var(--bg-2); }
+.form { max-width: 520px; margin: 32px auto 0; display: grid; gap: 18px; text-align: left; }
+.field > label, .field legend { display: block; font-size: var(--fs-sm); font-weight: 600; margin-bottom: 8px; }
+.field input[type=text], .field textarea { width: 100%; padding: 14px 16px; border-radius: 12px; border: 1px solid var(--line); background: var(--card); color: var(--text); font: 400 var(--fs-md)/1.4 var(--sans); }
+.field textarea { min-height: 96px; resize: vertical; }
+fieldset { border: 0; padding: 0; margin: 0; }
+.field legend { padding: 0; }
+.choices { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.choice { position: relative; display: flex; align-items: center; justify-content: center; min-height: 56px; padding: 10px; border-radius: 12px; border: 1px solid var(--line); background: var(--card); font-size: var(--fs-sm); font-weight: 500; text-align: center; cursor: pointer; }
+.choice input { position: absolute; opacity: 0; pointer-events: none; }
+.choice.is-checked { border-color: var(--wine); color: var(--wine); box-shadow: inset 0 0 0 1px var(--wine); }
+.stepper { display: inline-flex; align-items: center; border: 1px solid var(--line); border-radius: 999px; background: var(--card); }
+.stepper button { width: 48px; height: 48px; border: 0; background: transparent; color: var(--wine); font-size: var(--fs-lg); cursor: pointer; }
+.stepper output { min-width: 40px; text-align: center; font-weight: 600; }
+.form .btn.solid { width: 100%; min-height: 52px; font-size: var(--fs-md); }
+.form-note { font-size: var(--fs-sm); text-align: center; min-height: 1.6em; }
+.form-note.err { color: var(--wine); }
+.thanks { text-align: center; padding: 28px 16px; }
+.thanks p { font: italic 500 var(--fs-xl)/1.3 var(--serif); margin-bottom: 20px; }
+
+/* Closing */
+.closing { position: relative; min-height: 88vh; min-height: 88svh; display: grid; align-items: end; color: var(--on-photo); overflow: hidden; padding: 0; }
+.closing-bg { position: absolute; inset: 0; background: url(img/end.jpg) center 40% / cover; }
+.closing::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(0,0,0,0) 30%, rgba(14,10,7,.7)); }
+.closing .wrap { position: relative; z-index: 2; padding-bottom: calc(72px + env(safe-area-inset-bottom)); text-align: center; }
+.closing p { font: 400 var(--fs-h2)/1.1 var(--script); }
+
+.reveal.in { animation: rise 1s var(--ease) both; }
+@media (min-width: 760px) {
+  section { padding-block: 120px; }
+  .album-grid { columns: 3; column-gap: 14px; }
+  .shot { margin-bottom: 14px; }
+  .couple { gap: 40px; max-width: 720px; margin-inline: auto; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+  .petals { display: none; }
+}
+</style>
+</head>
+<body class="sealed">
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-pin" viewBox="0 0 24 24"><path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></symbol>
+  <symbol id="i-cal" viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15.5" rx="2"/><path d="M3.5 10h17M8 3v4M16 3v4"/></symbol>
+</svg>
+
+<div class="seal-screen" id="seal" role="button" tabindex="0" aria-label="Mở thiệp">
+  <div class="seal-inner">
+    <div>
+      <p class="to-label">Thiệp mời</p>
+      <p class="to-name" data-guest-or="Kính gửi Quý khách">Kính gửi Quý khách</p>
+    </div>
+    <div class="envelope" aria-hidden="true">
+      <div class="env-back"></div>
+      <div class="letter"><span>Châu &amp; Trúc</span></div>
+      <div class="env-front"></div>
+      <div class="env-flap"></div>
+      <div class="wax">C&amp;T</div>
+    </div>
+    <p class="tap-hint">Chạm để mở thiệp</p>
+  </div>
+</div>
+
+<main>
+  <section class="hero" aria-label="Ngọc Châu và Thanh Trúc">
+    <div class="hero-photo" role="img" aria-label="Ảnh cưới Ngọc Châu và Thanh Trúc"></div>
+    <div class="petals" aria-hidden="true"></div>
+    <div class="hero-text">
+      <p class="kicker">Lễ Thành Hôn</p>
+      <h1 class="names">Ngọc Châu<span class="amp">&amp;</span>Thanh Trúc</h1>
+      <p class="hero-date num">01 · 01 · 2027</p>
+    </div>
+  </section>
+
+  <section class="invite center">
+    <div class="wrap">
+      <p class="kicker reveal">Trân trọng kính mời</p>
+      <p class="lead reveal"><span class="guest" data-guest-or="">Quý khách</span> đến dự Lễ Thành Hôn của chúng tôi</p>
+      <div class="couple">
+        <div class="person reveal">
+          <img src="img/groom.jpg" alt="Chú rể Dương Ngọc Châu" width="1000" height="1504" loading="lazy">
+          <p class="kicker role">Chú rể</p>
+          <h3>Dương Ngọc Châu</h3>
+          <p class="family">Ông Dương Công Lịch<br>Bà Trịnh Thị Lẫm</p>
+        </div>
+        <div class="person reveal">
+          <img src="img/bride.jpg" alt="Cô dâu Huỳnh Nguyễn Thanh Trúc" width="1000" height="1504" loading="lazy">
+          <p class="kicker role">Cô dâu</p>
+          <h3>Huỳnh Nguyễn Thanh Trúc</h3>
+          <p class="family">Bà Nguyễn Thị Kim Lan</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="event" id="su-kien">
+    <div class="event-bg" aria-hidden="true"></div>
+    <div class="wrap center">
+      <div class="ticket reveal">
+        <p class="day">Thứ Sáu</p>
+        <p class="date num">01.01.2027</p>
+        <p class="lunar">Nhằm ngày 24 tháng 11 năm Bính Ngọ</p>
+        <hr>
+        <p class="place">Hidden Mansions Saigon Resort</p>
+        <p class="addr">112 Võ Thị Liễu, An Phú Đông, TP.HCM</p>
+        <p class="time">Giờ đón khách: sẽ báo sau</p>
+        <p class="count num" id="countdown" hidden></p>
+        <div class="ticket-actions">
+          <a class="btn solid" data-q="Hidden Mansions Saigon Resort, 112 Võ Thị Liễu, An Phú Đông" target="_blank" rel="noopener"><svg class="i"><use href="#i-pin"/></svg>Chỉ đường</a>
+          <a class="btn" id="add-cal" target="_blank" rel="noopener"><svg class="i"><use href="#i-cal"/></svg>Lưu vào lịch</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="album" id="album">
+    <div class="wrap center">
+      <h2 class="reveal">Khoảnh khắc</h2>
+      <div class="album-grid">
+        <button class="shot reveal" type="button" aria-label="Phóng to ảnh 1"><img src="img/a1.jpg" alt="" width="1000" height="1504" loading="lazy"></button>
+        <button class="shot reveal" type="button" aria-label="Phóng to ảnh 2"><img src="img/a4.jpg" alt="" width="1000" height="666" loading="lazy"></button>
+        <button class="shot reveal" type="button" aria-label="Phóng to ảnh 3"><img src="img/a2.jpg" alt="" width="1000" height="1504" loading="lazy"></button>
+        <button class="shot reveal" type="button" aria-label="Phóng to ảnh 4"><img src="img/a6.jpg" alt="" width="1000" height="1504" loading="lazy"></button>
+        <button class="shot reveal" type="button" aria-label="Phóng to ảnh 5"><img src="img/a3.jpg" alt="" width="1000" height="1504" loading="lazy"></button>
+        <button class="shot reveal" type="button" aria-label="Phóng to ảnh 6"><img src="img/a9.jpg" alt="" width="1000" height="666" loading="lazy"></button>
+        <button class="shot reveal" type="button" aria-label="Phóng to ảnh 7"><img src="img/a5.jpg" alt="" width="1000" height="1500" loading="lazy"></button>
+        <button class="shot reveal" type="button" aria-label="Phóng to ảnh 8"><img src="img/a7.jpg" alt="" width="1000" height="1500" loading="lazy"></button>
+        <button class="shot reveal" type="button" aria-label="Phóng to ảnh 9"><img src="img/a8.jpg" alt="" width="1000" height="1504" loading="lazy"></button>
+      </div>
+    </div>
+    <dialog class="viewer" id="viewer" aria-label="Xem ảnh">
+      <button class="viewer-close" type="button" aria-label="Đóng">×</button>
+      <img alt="">
+    </dialog>
+  </section>
+
+  <section class="rsvp" id="xac-nhan">
+    <div class="wrap center">
+      <h2 class="reveal">Xác nhận tham dự</h2>
+      <form class="form" id="rsvp-form" novalidate>
+        <div class="field">
+          <label for="guest-name">Họ tên</label>
+          <input type="text" id="guest-name" name="guestName" maxlength="100" autocomplete="name" required>
+        </div>
+        <fieldset class="field">
+          <legend>Tham dự</legend>
+          <div class="choices">
+            <label class="choice"><input type="radio" name="attending" value="yes" checked>Sẽ đến dự</label>
+            <label class="choice"><input type="radio" name="attending" value="no">Không đến được</label>
+          </div>
+        </fieldset>
+        <div class="field" id="count-field">
+          <label id="count-label">Tổng số người</label>
+          <div class="stepper" role="group" aria-labelledby="count-label">
+            <button type="button" data-step="-1" aria-label="Bớt một người">−</button>
+            <output id="guest-count" class="num" aria-live="polite">1</output>
+            <button type="button" data-step="1" aria-label="Thêm một người">+</button>
+          </div>
+        </div>
+        <div class="field">
+          <label for="message">Lời chúc</label>
+          <textarea id="message" name="message" maxlength="500"></textarea>
+        </div>
+        <button class="btn solid" type="submit" id="rsvp-submit">Gửi xác nhận</button>
+        <p class="form-note" id="form-note" role="status"></p>
+      </form>
+      <div class="thanks" id="thanks" hidden>
+        <p>Xin cảm ơn, hẹn gặp trong ngày vui!</p>
+        <button class="btn" type="button" id="rsvp-again">Gửi thêm phản hồi</button>
+      </div>
+    </div>
+  </section>
+
+  <section class="closing">
+    <div class="closing-bg" aria-hidden="true"></div>
+    <div class="wrap">
+      <p class="reveal">Rất hân hạnh được đón tiếp</p>
+    </div>
+  </section>
+</main>
+
+<script>
+(function () {
+  var API = 'https://staging1.api.miniai.vn/api/wedding-rsvp';
+  var SLUG = 'chau-truc';
+  var WEDDING_DAY = new Date('2027-01-01T00:00:00+07:00');
+  var reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var params = new URLSearchParams(location.search);
+  if (params.get('look') === 'b') { document.documentElement.dataset.look = 'b'; }
+
+  var guest = (params.get('to') || '').trim().slice(0, 60);
+  document.querySelectorAll('[data-guest-or]').forEach(function (el) {
+    if (guest) { el.textContent = el.classList.contains('to-name') ? 'Kính gửi ' + guest : guest; }
+  });
+  if (guest) { document.getElementById('guest-name').value = guest; }
+
+  var seal = document.getElementById('seal');
+  function openInvitation() {
+    if (seal.classList.contains('opening')) { return; }
+    seal.classList.add('opening');
+    var wait = reduceMotion ? 0 : 1300;
+    setTimeout(function () {
+      seal.classList.add('gone');
+      document.body.classList.remove('sealed');
+      document.body.classList.add('revealed');
+      startPetals();
+    }, wait);
+  }
+  seal.addEventListener('click', openInvitation);
+  seal.addEventListener('keydown', function (e) {
+    if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openInvitation(); }
+  });
+
+  function startPetals() {
+    if (reduceMotion) { return; }
+    var box = document.querySelector('.petals');
+    for (var i = 0; i < 14; i++) {
+      var p = document.createElement('i');
+      p.style.left = (Math.random() * 100) + '%';
+      p.style.setProperty('--dx', (Math.random() * 120 - 60) + 'px');
+      p.style.animationDuration = (7 + Math.random() * 6) + 's';
+      p.style.animationDelay = (Math.random() * 6) + 's';
+      p.style.transform = 'scale(' + (0.6 + Math.random() * 0.7) + ')';
+      box.appendChild(p);
+    }
+  }
+
+  document.querySelectorAll('[data-q]').forEach(function (a) {
+    a.href = 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(a.dataset.q);
+  });
+  document.getElementById('add-cal').href = 'https://calendar.google.com/calendar/render?action=TEMPLATE'
+    + '&text=' + encodeURIComponent('Lễ Thành Hôn Ngọc Châu & Thanh Trúc')
+    + '&dates=20270101/20270102'
+    + '&location=' + encodeURIComponent('Hidden Mansions Saigon Resort, 112 Võ Thị Liễu, An Phú Đông, TP.HCM');
+
+  var daysLeft = Math.ceil((WEDDING_DAY - Date.now()) / 86400000);
+  var countdown = document.getElementById('countdown');
+  if (daysLeft > 0) { countdown.textContent = 'Còn ' + daysLeft + ' ngày'; countdown.hidden = false; }
+  else if (daysLeft === 0) { countdown.textContent = 'Chính là hôm nay'; countdown.hidden = false; }
+
+  var viewer = document.getElementById('viewer');
+  document.querySelectorAll('.shot').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      var src = btn.querySelector('img').src;
+      if (typeof viewer.showModal !== 'function') { window.open(src, '_blank'); return; }
+      viewer.querySelector('img').removeAttribute('src');
+      viewer.querySelector('img').src = src;
+      viewer.showModal();
+    });
+  });
+  viewer.addEventListener('click', function () { viewer.close(); });
+
+  var count = 1;
+  var countOut = document.getElementById('guest-count');
+  document.querySelectorAll('[data-step]').forEach(function (b) {
+    b.addEventListener('click', function () {
+      count = Math.min(10, Math.max(1, count + Number(b.dataset.step)));
+      countOut.textContent = count;
+    });
+  });
+  var form = document.getElementById('rsvp-form');
+  var countField = document.getElementById('count-field');
+  var choices = document.querySelectorAll('.choice');
+  function syncChoices() {
+    choices.forEach(function (c) {
+      var input = c.querySelector('input');
+      c.classList.toggle('is-checked', input.checked);
+    });
+    countField.hidden = form.attending.value === 'no';
+  }
+  choices.forEach(function (c) {
+    var input = c.querySelector('input');
+    input.addEventListener('focus', function () {
+      var keyboardFocus = true;
+      try { keyboardFocus = input.matches(':focus-visible'); } catch (e) {}
+      if (keyboardFocus) { c.classList.add('is-focus'); }
+    });
+    input.addEventListener('blur', function () { c.classList.remove('is-focus'); });
+  });
+  form.addEventListener('change', syncChoices);
+  syncChoices();
+
+  var note = document.getElementById('form-note');
+  var submit = document.getElementById('rsvp-submit');
+  var thanks = document.getElementById('thanks');
+  function showThanks() { form.hidden = true; thanks.hidden = false; }
+  document.getElementById('rsvp-again').addEventListener('click', function () {
+    try { localStorage.removeItem('rsvp-' + SLUG); } catch (e) {}
+    form.reset(); count = 1; countOut.textContent = count; syncChoices();
+    note.textContent = ''; thanks.hidden = true; form.hidden = false; form.guestName.focus();
+  });
+  try { if (localStorage.getItem('rsvp-' + SLUG)) { showThanks(); } } catch (e) {}
+
+  function abortAfter(ms) {
+    if (typeof AbortController !== 'function') { return undefined; }
+    var controller = new AbortController();
+    setTimeout(function () { controller.abort(); }, ms);
+    return controller.signal;
+  }
+  form.addEventListener('submit', function (e) {
+    e.preventDefault();
+    var name = form.guestName.value.trim();
+    if (!name) { note.textContent = 'Vui lòng nhập họ tên'; note.className = 'form-note err'; form.guestName.focus(); return; }
+    var attending = form.attending.value === 'yes';
+    submit.disabled = true; note.className = 'form-note'; note.textContent = 'Đang gửi…';
+    fetch(API, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        invitationSlug: SLUG, guestName: name, invitedAs: guest,
+        attending: attending, guestCount: attending ? count : 1, message: form.message.value.trim()
+      }),
+      signal: abortAfter(15000)
+    }).then(function (res) {
+      if (!res.ok) { throw new Error(String(res.status)); }
+      try { localStorage.setItem('rsvp-' + SLUG, '1'); } catch (e2) {}
+      showThanks();
+    }).catch(function () {
+      note.textContent = 'Chưa gửi được, vui lòng thử lại';
+      note.className = 'form-note err';
+    }).finally(function () { submit.disabled = false; });
+  });
+
+  if ('IntersectionObserver' in window && !reduceMotion) {
+    var io = new IntersectionObserver(function (entries) {
+      entries.forEach(function (en) {
+        if (en.isIntersecting) { en.target.classList.add('in'); io.unobserve(en.target); }
+      });
+    }, { rootMargin: '0px 0px 12% 0px' });
+    document.querySelectorAll('.reveal').forEach(function (el) {
+      if (el.getBoundingClientRect().top > window.innerHeight) { io.observe(el); }
+    });
+  }
+})();
+</script>
+</body>
+</html>
