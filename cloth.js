@@ -101,9 +101,9 @@ function velvetTexture(fringeRatio = 0.9) {
   const g = c.getContext('2d')
   const fringeTop = H * fringeRatio
   const grad = g.createLinearGradient(0, 0, 0, fringeTop)
-  grad.addColorStop(0, '#2c050c')
-  grad.addColorStop(0.55, '#4a0b17')
-  grad.addColorStop(1, '#3a0812')
+  grad.addColorStop(0, '#03120c')
+  grad.addColorStop(0.55, '#0b3d2e')
+  grad.addColorStop(1, '#052e16')
   g.fillStyle = grad
   g.fillRect(0, 0, W, fringeTop)
   const img = g.getImageData(0, 0, W, fringeTop)

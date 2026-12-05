@@ -58,7 +58,7 @@ function defs(root, V, side) {
   <mask id="vm${side}" maskUnits="userSpaceOnUse" x="-20" y="-10" width="260" height="320"><rect x="-20" y="-10" width="260" height="320" fill="url(#vmg${side})"/></mask>
   <clipPath id="vc${side}"><use href="#vbody${side}"/><use href="#vtail${side}0"/><use href="#vtail${side}1"/></clipPath>
   <radialGradient id="vp${side}" cx=".36" cy=".32" r=".78">
-    <stop offset="0" stop-color="#fffdf8"/><stop offset=".45" stop-color="#f4ece0"/><stop offset=".8" stop-color="#ede3d3"/><stop offset=".92" stop-color="#ebdfe6"/><stop offset="1" stop-color="#cfc2ae"/>
+    <stop offset="0" stop-color="#fffdf8"/><stop offset=".45" stop-color="#f4ece0"/><stop offset=".8" stop-color="#ede3d3"/><stop offset=".92" stop-color="#dfe8dc"/><stop offset="1" stop-color="#cfc2ae"/>
   </radialGradient>
   <radialGradient id="vg${side}">
     <stop offset="0" stop-color="#fff" stop-opacity="1"/><stop offset=".35" stop-color="#fff" stop-opacity=".5"/><stop offset="1" stop-color="#fff" stop-opacity="0"/>
