@@ -1,7 +1,7 @@
 (function () {
 const NS = 'http://www.w3.org/2000/svg';
 const H = 300;
-const FRAME_MS = 1000 / 30;
+const FRAME_MS = 1000 / 20;
 const COMPACT = 0.55;
 
 const V = {
@@ -68,7 +68,7 @@ function defs(root, V, side) {
 
 function softFold(parent, seed, scale = 1) {
   const w = (4 + rnd(seed) * 10) * scale, k = .6 + rnd(seed + 7) * .8;
-  return [[w * 2.2, .022], [w, .04], [w * .35, .065]].map(([sw, op]) =>
+  return [[w * 2.2, .035], [w, .06], [w * .35, .10]].map(([sw, op]) =>
     el('path', { fill: 'none', stroke: '#fff', 'stroke-opacity': f(op * k * 100) / 100, 'stroke-width': f(sw), 'stroke-linecap': 'round' }, parent));
 }
 function edge(root, w, strong, glowRoot) {
