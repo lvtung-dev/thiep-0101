@@ -429,6 +429,52 @@ h2 em.foil { background-image: linear-gradient(105deg, #5a3e12 0%, #7c5a23 35%, 
 .program .step-n { color: var(--gold-3); }
 .swatches i, .swatches li::before { content: ""; width: 58px; height: 58px; border-radius: 50%; background: var(--c); box-shadow: inset 0 0 0 3px var(--card), 0 0 0 1.5px var(--gold-2), 0 8px 18px -8px rgba(60,40,20,.5); }
 .program .step-t, .program .step-n { justify-self: start; }
+/* nền nhung đỏ rượu (C11, so-sanh-2.html) */
+:root { --paper: #3a0912; --muted: rgba(251, 245, 234, .82); }
+.frame, .cal, .story-card { --paper: #f3ece0; --muted: #6a5b4e; }
+body { background:
+  radial-gradient(110% 24% at 50% 22%, rgba(214, 70, 92, .14), rgba(214, 70, 92, 0) 70%) 0 0 / 100% 1900px,
+  radial-gradient(120% 20% at 50% 58%, rgba(214, 70, 92, .1), rgba(214, 70, 92, 0) 70%) 0 0 / 100% 2630px,
+  radial-gradient(120% 22% at 50% 66%, rgba(16, 1, 5, .26), rgba(16, 1, 5, 0) 70%) 0 0 / 100% 2830px,
+  url(img/nhung-nen.jpg) 0 0 / 512px auto, #4a0d19; }
+body::before { opacity: .28; mix-blend-mode: soft-light; }
+body::after { content: ""; position: fixed; inset: 0; z-index: 0; pointer-events: none; background:
+  radial-gradient(90% 34% at 50% 0%, rgba(255, 214, 200, .07), rgba(255, 214, 200, 0) 70%),
+  radial-gradient(130% 90% at 50% 30%, rgba(16, 1, 5, 0) 55%, rgba(16, 1, 5, .42) 100%); }
+
+.hero-photo { -webkit-mask: linear-gradient(180deg, #000 46%, rgba(0, 0, 0, .55) 62%, transparent 82%); }
+.hero::before { background: linear-gradient(180deg, rgba(20, 12, 8, .28) 0%, rgba(20, 12, 8, 0) 24%, rgba(20, 12, 8, 0) 34%, rgba(80, 10, 26, .6) 46%, rgba(66, 8, 21, .82) 58%, rgba(62, 8, 20, .55) 72%, rgba(62, 8, 20, 0) 86%); }
+.hero::after { inset: 0; height: auto; mix-blend-mode: color; background: linear-gradient(180deg, rgba(100, 18, 34, 0) 44%, rgba(100, 18, 34, .4) 56%, rgba(100, 18, 34, .4) 70%, rgba(100, 18, 34, 0) 86%); }
+
+section.sheet.invite { padding-bottom: 28px; }
+section.sheet.story { padding-block: 44px; }
+section.sheet.date-sec { padding-top: 44px; }
+.date-sec { background: none; }
+.date-sec h2, .attire h2, .album h2 { color: var(--on-photo); }
+.date-sec h2 em.foil, .attire h2 em.foil, .album h2 em.foil, .program h2 em.foil { background-image: var(--foil-light); }
+.lunar, .attire-text { color: var(--muted); }
+.countdown { color: var(--on-photo); }
+.swatches li { color: var(--gold-3); }
+.swatches li::before { box-shadow: inset 0 0 0 3px #f3ece0, 0 0 0 1.5px var(--gold-2), 0 8px 18px -8px rgba(0, 0, 0, .6); }
+
+.frame { box-shadow: 0 34px 60px -26px rgba(30, 2, 8, .9), 0 4px 10px rgba(30, 2, 8, .45), inset 0 0 0 10px var(--card), inset 0 0 0 11px var(--hair), inset 0 0 0 14px var(--card), inset 0 0 0 15px rgba(150, 112, 58, .2); }
+.frame::after { background: url(img/giay.jpg) 0 0 / 384px auto; opacity: .24; mix-blend-mode: multiply; }
+.story { background: none; overflow: visible; }
+.story::after, .story-photo { display: none; }
+.story-card { background: linear-gradient(rgba(251, 247, 240, .72), rgba(251, 247, 240, .72)), url(img/giay.jpg) 0 0 / 384px auto, var(--card); background-blend-mode: normal, multiply, normal; box-shadow: none; filter: drop-shadow(0 20px 16px rgba(40, 4, 12, .8)) drop-shadow(0 4px 4px rgba(40, 4, 12, .5)); }
+.cal { background: linear-gradient(rgba(251, 247, 240, .72), rgba(251, 247, 240, .72)) padding-box, url(img/giay.jpg) 0 0 / 384px auto padding-box, linear-gradient(var(--card), var(--card)) padding-box, var(--foil) border-box; background-blend-mode: normal, multiply, normal, normal; box-shadow: 0 26px 50px -18px rgba(30, 2, 8, .85), 0 4px 10px rgba(30, 2, 8, .45), inset 0 0 0 1px var(--hair); }
+
+.program, .venue, .closing { margin-inline: 14px; border-radius: 2px; box-shadow: 0 0 0 1px #c9a86a, 0 0 0 5px #3a0912, 0 0 0 6px #a98a58, 0 26px 50px -18px rgba(40, 4, 12, .85), 0 4px 10px rgba(40, 4, 12, .45); }
+.program { background: radial-gradient(90% 50% at 50% 0%, rgba(230, 120, 140, .08), rgba(230, 120, 140, 0) 70%), url(img/nhung-tron.jpg) center / 512px auto, #5c1420; }
+.venue, .closing { background: #1d140e; overflow: hidden; }
+.venue { margin-block: 28px 44px; }
+.venue::before { background: radial-gradient(80% 22% at 50% 60%, rgba(58, 9, 18, .55), rgba(58, 9, 18, 0)), linear-gradient(180deg, rgba(70, 9, 22, .3) 0%, rgba(70, 9, 22, 0) 22%, rgba(70, 9, 22, 0) 46%, rgba(74, 10, 24, .66) 62%, rgba(66, 8, 21, .86) 100%); }
+.venue-inner { padding-inline: 14px; }
+.venue .btn { padding: 0 12px; white-space: nowrap; }
+.closing { margin-block: 28px 14px; }
+.closing-photo { background-size: auto 120%; background-position: 50% 100%; }
+.closing::after { background: linear-gradient(180deg, rgba(70, 9, 22, 0) 46%, rgba(66, 8, 21, .58) 70%, rgba(54, 7, 18, .9) 100%); }
+.closing-photo::after { content: ""; position: absolute; inset: 0; mix-blend-mode: color; pointer-events: none; background: linear-gradient(180deg, rgba(110, 18, 34, 0) 64%, rgba(110, 18, 34, .55) 80%, rgba(110, 18, 34, .55) 100%); }
 </style>
 </head>
 <body class="sealed">
