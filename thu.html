@@ -20,7 +20,6 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Pinyon+Script&family=Be+Vietnam+Pro:wght@400;500;600&display=swap" rel="stylesheet">
 <link rel="preload" as="image" href="img/hero.jpg">
-<script type="importmap">{ "imports": { "three": "./lib/three.module.min.js" } }</script>
 <style>
 :root {
   color-scheme: light;
@@ -219,28 +218,6 @@ svg.i { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-widt
 .music-btn[aria-pressed="false"] .off { display: block; }
 .music-btn:focus-visible { outline: 2px solid var(--gold-2); outline-offset: 3px; }
 
-/* ---------- Veil stage ---------- */
-.stage { position: fixed; inset: 0; z-index: 60; cursor: pointer; touch-action: none; }
-.stage::before { content: ""; position: absolute; inset: 0; background: radial-gradient(120% 70% at 50% 40%, rgba(20, 12, 8, 0), rgba(20, 12, 8, .18)); pointer-events: none; transition: opacity .8s; }
-.stage-photo { position: absolute; inset: 0; background: url(img/a1.jpg) center 38% / cover; transition: opacity .9s cubic-bezier(.7, 0, .9, .5), filter .9s ease-out; }
-.stage-photo::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(14, 22, 12, .35), rgba(14, 22, 12, .1) 40%, rgba(14, 22, 12, .45)); }
-.stage.lifting .stage-photo { opacity: 0; filter: brightness(1.7) saturate(.7); }
-.veil-host { position: absolute; inset: 0; }
-.cloth-canvas { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; transition: opacity .6s; }
-.cloth-canvas.on { opacity: 1; }
-.veil-still { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
-.stage-text { position: absolute; left: 0; right: 0; z-index: 2; text-align: center; padding: 0 24px; color: var(--on-photo); pointer-events: none; transition: opacity .5s, transform .8s var(--enter); text-shadow: 0 1px 14px rgba(0, 0, 0, .55); }
-.stage-to { top: calc(13% + env(safe-area-inset-top)); }
-.stage-to .kicker { color: var(--gold-3); }
-.stage-to .name { margin-top: 10px; font: italic 500 var(--fs-xl)/1.25 var(--serif); text-wrap: balance; }
-.stage-hint { bottom: calc(23% + env(safe-area-inset-bottom)); }
-.stage-hint span { display: inline-flex; align-items: center; gap: 14px; font: italic 500 var(--fs-lg)/1.2 var(--serif); letter-spacing: .02em; color: var(--on-photo); animation: hint 2.6s ease-in-out infinite; padding: 12px 22px; border-radius: 999px; background: radial-gradient(closest-side, rgba(20, 12, 8, .45), rgba(20, 12, 8, 0)); }
-.stage-hint span::before, .stage-hint span::after { content: ""; width: 36px; height: 1px; background: linear-gradient(90deg, transparent, var(--gold-3)); }
-.stage-hint span::after { transform: scaleX(-1); }
-@keyframes hint { 50% { opacity: .55; } }
-.stage.lifting .stage-text { opacity: 0; transform: translateY(-14px); }
-.stage.lifting::before { opacity: 0; }
-.stage.gone { opacity: 0; visibility: hidden; transition: opacity .6s, visibility .6s; }
 body.sealed .hero-text, body.sealed .hero-top { opacity: 0; }
 
 /* ---------- Hero ---------- */
@@ -616,11 +593,6 @@ h2 em.foil { background-image: linear-gradient(105deg, #5a3e12 0%, #7c5a23 35%, 
 </button>
 <audio id="bgm" loop preload="none" data-src="canon.m4a"></audio>
 
-<div class="stage" id="stage" role="button" tabindex="0" aria-label="Vén khăn voan để mở thiệp">
-  <div class="stage-photo" aria-hidden="true"></div>
-  <div class="veil-host" id="veil-host"></div>
-  <div class="stage-text stage-hint"><span>Chạm để vén khăn voan</span></div>
-</div>
 
 <main>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -826,27 +798,10 @@ h2 em.foil { background-image: linear-gradient(105deg, #5a3e12 0%, #7c5a23 35%, 
     document.getElementById('guest-name').value = guest;
   }
 
-  var stage = document.getElementById('stage');
-  var opened = false;
-  function finish() {
-    stage.classList.add('gone');
+  function reveal() {
     document.body.classList.remove('sealed');
     document.body.classList.add('revealed');
-    setTimeout(function () { stage.hidden = true; }, 700);
   }
-  function openInvitation() {
-    if (opened) { finish(); return; }
-    opened = true;
-    stage.classList.add('lifting');
-    var veil = window.__veil;
-    if (!veil || reduceMotion) { finish(); return; }
-    veil.open();
-    var slow = Number(params.get('slow') || 1);
-    setTimeout(function () { document.body.classList.add('revealed'); document.body.classList.remove('sealed'); }, 900 * slow);
-    veil.onPhase(function (phase) { if (phase === 'gone') { finish(); veil.dispose(); } });
-    setTimeout(finish, 3600 * slow);
-  }
-  stage.addEventListener('click', openInvitation);
   var bgm = document.getElementById('bgm');
   var musicBtn = document.getElementById('music-btn');
   function setMusic(on) {
@@ -864,13 +819,17 @@ h2 em.foil { background-image: linear-gradient(105deg, #5a3e12 0%, #7c5a23 35%, 
 
   var env = document.getElementById('env');
   var envOpened = false;
+  function closeEnvelope() {
+    env.classList.add('gone');
+    reveal();
+  }
   function openEnvelope() {
-    if (envOpened) { env.classList.add('gone'); return; }
+    if (envOpened) { closeEnvelope(); return; }
     envOpened = true;
     if (bgm.src) { setMusic(true); }
-    if (reduceMotion) { env.classList.add('gone'); return; }
+    if (reduceMotion) { closeEnvelope(); return; }
     env.classList.add('open');
-    setTimeout(function () { env.classList.add('gone'); }, Number(env.dataset.hold || 1900) * Number(params.get('slow') || 1));
+    setTimeout(closeEnvelope, Number(env.dataset.hold || 1900) * Number(params.get('slow') || 1));
   }
   env.addEventListener('click', openEnvelope);
   env.addEventListener('keydown', function (e) {
@@ -890,9 +849,6 @@ h2 em.foil { background-image: linear-gradient(105deg, #5a3e12 0%, #7c5a23 35%, 
   }
   scatterSparks(env.querySelector('.sparks'), 96, 2.4, 80, 460, 0.85);
   scatterSparks(document.querySelector('.hero-sparks'), 26, 3.6, 50, 230, 1.8);
-  stage.addEventListener('keydown', function (e) {
-    if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openInvitation(); }
-  });
 
   document.querySelectorAll('[data-q]').forEach(function (a) {
     a.href = 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(a.dataset.q);
@@ -1051,23 +1007,7 @@ h2 em.foil { background-image: linear-gradient(105deg, #5a3e12 0%, #7c5a23 35%, 
   }
 })();
 </script>
-<script type="module">
-import { mountCloth, clothFallbackReason } from './cloth.js'
-const reason = clothFallbackReason()
-const host = document.getElementById('veil-host')
-if (reason) {
-  const still = document.createElement('img')
-  still.className = 'veil-still'
-  still.src = 'img/veil-still.webp'
-  still.alt = ''
-  host.appendChild(still)
-} else {
-  try {
-    window.__veil = mountCloth({ host, mode: 'veil', slow: Number(new URLSearchParams(location.search).get('slow') || 1) })
-  } catch (error) {
-    console.warn('[3d] fallback: ' + error.message)
-  }
-}
-</script>
+<script src="voan-goc.js"></script>
+<script>mountCornerVeils();</script>
 </body>
 </html>
