@@ -309,8 +309,9 @@ section.sheet { padding-block: 48px; text-align: center; }
 .shot { position: relative; display: block; width: 100%; padding: 0; border: 1px solid var(--hair); border-radius: 6px; overflow: hidden; cursor: zoom-in; background: var(--paper-2); aspect-ratio: 3 / 4; box-shadow: var(--shadow-soft); }
 .shot img { width: 100%; height: 100%; object-fit: cover; transition: transform 1.2s var(--soft); }
 .shot.tall { grid-row: span 2; aspect-ratio: auto; border-radius: 999px 999px 6px 6px; }
+.shot.tall img { transform: scale(1.25); transform-origin: 50% 68%; }
 .shot.wide { grid-column: span 2; aspect-ratio: 3 / 2; }
-@media (hover: hover) { .shot:hover img { transform: scale(1.04); } }
+@media (hover: hover) { .shot:hover img { transform: scale(1.04); } .shot.tall:hover img { transform: scale(1.31); } }
 .shot.in { animation: unveil 1.3s var(--enter) both; }
 @keyframes unveil { from { clip-path: inset(12% 6% 12% 6% round 6px); opacity: .2; } to { clip-path: inset(0 0 0 0 round 0); opacity: 1; } }
 dialog.viewer { width: 100vw; height: 100vh; max-width: 100vw; max-height: 100vh; margin: 0; padding: 0; border: 0; background: rgba(6, 18, 12, .96); color: var(--on-photo); }
@@ -354,7 +355,7 @@ fieldset { border: 0; padding: 0; margin: 0; }
 @media (min-width: 760px) {
   section.sheet { padding-block: 96px; }
   .album-grid { grid-template-columns: repeat(4, 1fr); grid-auto-flow: dense; gap: 16px; }
-  .frame, .date-block { max-width: 760px; }
+  .frame, .date-block, .program { max-width: 760px; }
   .frame { padding: 96px 64px 64px; }
   .rsvp .frame { max-width: 640px; }
   .shot.wide { grid-column: span 2; }
@@ -411,7 +412,7 @@ h2 em.foil { background-image: linear-gradient(105deg, #5a3e12 0%, #7c5a23 35%, 
 .program-note { margin-top: 32px; text-align: center; font: italic 400 var(--fs-md)/1.4 var(--serif); opacity: .75; }
 .attire-text { max-width: 420px; margin: 20px auto 0; text-align: center; font: 400 var(--fs-lg)/1.5 var(--serif); color: var(--muted); }
 .swatches { list-style: none; padding: 0; margin: 32px auto 0; display: flex; justify-content: center; gap: 16px; }
-.swatches li { display: grid; justify-items: center; gap: 12px; font: 600 var(--fs-xs)/1.3 var(--sans); letter-spacing: .14em; text-transform: uppercase; color: var(--gold-ink); }
+.swatches li { display: grid; justify-items: center; gap: 12px; font: 600 var(--fs-xs)/1.3 var(--sans); letter-spacing: .14em; text-transform: uppercase; color: var(--gold-ink); white-space: nowrap; }
 /* A — ren ngà trên ảnh đen trắng, dải xanh lục bảo */
 .story { padding-block: 48px; background: #0a2118; }
 .story-photo { position: absolute; inset: 0; background: url(img/a3.jpg) center 35% / cover; filter: grayscale(1) contrast(1.05) brightness(.82); }
@@ -460,6 +461,7 @@ body::after { content: ""; position: fixed; inset: 0; z-index: 0; pointer-events
 .cal { background: linear-gradient(rgba(253, 250, 241, .92), rgba(253, 250, 241, .92)) padding-box, url(img/giay-xanh.jpg) 0 0 / 384px auto padding-box, linear-gradient(var(--card), var(--card)) padding-box, var(--foil) border-box; background-blend-mode: normal, multiply, normal, normal; box-shadow: var(--shadow-card), inset 0 0 0 1px var(--hair); }
 
 .program, .venue, .closing { margin-inline: 16px; border-radius: 2px; box-shadow: 0 0 0 1px #c9a86a, 0 0 0 5px #0b3d2e, 0 0 0 6px #a98a58, var(--shadow-card); }
+.program { width: calc(100% - 32px); max-width: 560px; margin-inline: auto; }
 .program { background: linear-gradient(rgba(3, 18, 12, .30), rgba(3, 18, 12, .30)), radial-gradient(90% 50% at 50% 0%, rgba(46, 143, 111, .08), rgba(46, 143, 111, 0) 70%), url(img/nhung-tron-xanh.jpg) center / 512px auto, #0b3d2e; }
 .venue, .closing { background: #0a2118; overflow: hidden; }
 .venue { margin-block: 32px; }
@@ -694,7 +696,7 @@ body::after { content: ""; position: fixed; inset: 0; z-index: 0; pointer-events
       <div class="story-card reveal">
         <span class="story-lace" aria-hidden="true"></span>
         <p class="kicker">Câu chuyện</p>
-        <h2>Của <em class="foil">chúng mình</em></h2>
+        <h2>Của <em class="foil">chúng&nbsp;mình</em></h2>
         <p class="story-text">Từ những lần hỏi han còn ngại ngùng, đến những buổi chiều đi cạnh nhau chẳng cần nói nhiều, chúng mình đã thương nhau qua từng điều nhỏ bé. Và rồi, chúng mình chọn cùng nhau về chung một nhà.</p>
         <p class="story-sign">Châu &amp; Trúc</p>
       </div>
