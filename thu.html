@@ -1093,6 +1093,28 @@ section.sheet.invite { margin-top: -96px; position: relative; z-index: 2; }
 .end-mark.mono b { background: linear-gradient(160deg, #d7b46c, #f3e0ac 40%, #f8ebc6 50%, #e8cb8a 62%, #cfa95e) !important; -webkit-background-clip: text !important; background-clip: text !important; }
 :is(.invite .frame, .rsvp .frame, .program .wrap, .attire .wrap) { --mep: 3px; --vanh: 3px; border: 3px solid transparent !important; -webkit-mask-box-image: none !important; background: linear-gradient(#faf5ec, #f5eee1) padding-box, linear-gradient(158deg, rgba(255, 246, 214, .85) 6%, rgba(255, 246, 214, 0) 16%, rgba(60, 32, 6, 0) 22%, rgba(70, 44, 10, .3) 32%, rgba(60, 32, 6, 0) 42%, rgba(255, 246, 214, 0) 48%, rgba(255, 246, 214, .85) 56%, rgba(255, 246, 214, 0) 66%, rgba(60, 32, 6, 0) 72%, rgba(70, 44, 10, .3) 82%, rgba(60, 32, 6, 0) 92%) 0 40% / 100% 260% border-box, url(img/kim.jpg) 0 0 / 360px auto border-box, #b8924c border-box !important; background-blend-mode: normal, overlay, normal, normal !important; box-shadow: inset 0 0 0 1px rgba(92, 62, 18, .55) !important; }
 :is(.rsvp .frame, .program .wrap, .attire .wrap) { border-radius: 3px !important; }
+.op .vhint::after { display: none; }
+.v6-count { position: absolute; left: 50%; bottom: calc(112px + env(safe-area-inset-bottom)); width: 76px; height: 76px; margin-left: -38px; display: grid; place-items: center; pointer-events: none; opacity: 0; transition: opacity .6s; }
+body.v6-on .v6-count { opacity: 1; }
+@media (max-height: 700px) { .v6-count { width: 66px; height: 66px; margin-left: -33px; } .v6-n { font-size: 31px; } }
+.op.open .v6-count, .env.gone .v6-count { opacity: 0; transition-duration: .25s; }
+.v6-count svg { position: absolute; inset: 0; width: 100%; height: 100%; transform: rotate(-90deg); }
+.v6-count circle { fill: none; stroke-width: 1.5; }
+.v6-count .tr { stroke: rgba(227, 200, 142, .3); }
+.v6-count .pg { stroke: #ecd49a; stroke-linecap: round; stroke-dasharray: 226.2; stroke-dashoffset: 0; }
+body.v6-on .v6-count .pg { animation: v6-drain var(--v6-t, 5s) linear forwards; }
+@keyframes v6-drain { to { stroke-dashoffset: 226.2; } }
+.v6-n { font: 600 36px/1 var(--serif); font-feature-settings: "lnum"; color: #f6e6b6; text-shadow: 0 0 14px rgba(244, 214, 150, .4); }
+.v6-n.tick { animation: v6-tick .55s cubic-bezier(.2, .7, .3, 1); }
+@keyframes v6-tick { from { opacity: .3; transform: scale(1.12); } to { opacity: 1; transform: none; } }
+.v6-cue { position: fixed; left: 50%; top: calc(68px + env(safe-area-inset-top)); z-index: 5; display: flex; align-items: center; gap: 10px; padding: 10px 18px 10px 14px; border: 1px solid rgba(236, 212, 154, .75); border-radius: 4px; background: rgba(92, 14, 31, .94); box-shadow: 0 2px 10px rgba(36, 4, 10, .25); color: #f8e9bf; font: 700 16px/1 "Cormorant SC", var(--serif); letter-spacing: .14em; text-transform: uppercase; white-space: nowrap; pointer-events: none; opacity: 0; transform: translateX(-50%); transition: opacity .8s; }
+.v6-cue::before { content: ""; width: 9px; height: 9px; border: solid #f8e9bf; border-width: 1.5px 0 0 1.5px; transform: rotate(45deg) translate(2px, 2px); }
+body.v6-cue-on .v6-cue { opacity: 1; }
+body.v6-paused .v6-count .pg { animation-play-state: paused; }
+@media (prefers-reduced-motion: reduce) {
+  body.v6-on .v6-count .pg { animation: none; }
+  .v6-n.tick { animation: none; }
+}
 
 </style>
 </head>
@@ -1917,6 +1939,114 @@ document.getElementById('env').dataset.hold = '1500';
   }
   addEventListener('scroll', function () { if (!ticking) { ticking = true; requestAnimationFrame(parallax); } }, { passive: true });
   parallax();
+})();
+
+(function () {
+  var COUNT = 5, HOLD_MS = 4000, SPEED_PX_S = 190, MAX_DUR_MS = 5000, STOP_PX = 3, CUE_MS = 5000, CUE_GAP_MS = 7000, LIFT = 0.035;
+  var b = document.body, env = document.getElementById('env'), cover = env.querySelector('.op-cover'), hint = env.querySelector('.vhint');
+  var reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var ringLen = 226.2;
+
+  var box = document.createElement('div');
+  box.className = 'v6-count'; box.setAttribute('aria-hidden', 'true');
+  box.innerHTML = '<svg viewBox="0 0 80 80"><circle class="tr" cx="40" cy="40" r="36"/><circle class="pg" cx="40" cy="40" r="36"/></svg><span class="v6-n"></span>';
+  cover.appendChild(box);
+  var digit = box.querySelector('.v6-n'), arc = box.querySelector('.pg');
+  var shown = 0, timer = 0, endAt = 0;
+
+  function render(left) {
+    if (left === shown) { return; }
+    shown = left; digit.textContent = left;
+    digit.classList.remove('tick'); void digit.offsetWidth; digit.classList.add('tick');
+    if (reduced) { arc.style.strokeDashoffset = ringLen * (1 - left / COUNT); }
+  }
+  function pauseCountdown() { clearInterval(timer); b.classList.add('v6-paused'); }
+  function tick() {
+    if (document.hidden) { return; }
+    var left = Math.ceil((endAt - performance.now()) / 1000);
+    if (left > 0) { render(left); return; }
+    clearInterval(timer);
+    if (b.classList.contains('sealed') && !env.classList.contains('open')) {
+      env.click();
+      document.addEventListener('click', function f(e) {
+        document.removeEventListener('click', f, true);
+        var musicBtn = document.getElementById('music-btn');
+        if (!musicBtn.contains(e.target) && musicBtn.getAttribute('aria-pressed') === 'false') { musicBtn.click(); }
+      }, true);
+    }
+  }
+  env.addEventListener('click', pauseCountdown, true);
+  env.addEventListener('focus', pauseCountdown);
+  document.addEventListener('visibilitychange', function () {
+    if (!document.hidden && endAt && shown) { endAt = performance.now() + shown * 1000; }
+  });
+  document.fonts.ready.then(function () {
+    setTimeout(function () {
+      if (!b.classList.contains('sealed') || env.classList.contains('open')) { return; }
+      hint.textContent = 'Chạm để mở ngay';
+      b.style.setProperty('--v6-t', COUNT + 's');
+      endAt = performance.now() + COUNT * 1000;
+      render(COUNT); b.classList.add('v6-on');
+      timer = setInterval(tick, 200);
+    }, 150);
+  });
+
+  var invite = document.querySelector('section.sheet.invite');
+  var cue = document.createElement('div');
+  cue.className = 'v6-cue'; cue.setAttribute('aria-hidden', 'true'); cue.textContent = 'Vuốt lên để xem tiếp'; b.appendChild(cue);
+  var cueFromY = 0, cueTimer = 0, cueRepeats = 0;
+  function endCue() { clearTimeout(cueTimer); cueRepeats = 0; b.classList.remove('v6-cue-on'); removeEventListener('scroll', onCueScroll); }
+  function onCueScroll() { if (Math.abs(scrollY - cueFromY) > 24) { endCue(); } }
+  function showCue(timed) {
+    cueFromY = scrollY; b.classList.add('v6-cue-on'); addEventListener('scroll', onCueScroll, { passive: true });
+    if (!timed) { return; }
+    cueTimer = setTimeout(function () {
+      b.classList.remove('v6-cue-on');
+      if (cueRepeats-- > 0) { cueTimer = setTimeout(function () { showCue(true); }, CUE_GAP_MS); } else { removeEventListener('scroll', onCueScroll); }
+    }, CUE_MS);
+  }
+  function showCueOnce() { cueRepeats = 1; showCue(true); }
+
+  var running = false, listenersOn = false, userTouched = false, since = 0;
+  var INTERVENE = ['wheel', 'touchstart', 'pointerdown', 'mousedown', 'keydown'];
+  function onUser(e) {
+    if (e.timeStamp <= since) { return; }
+    userTouched = true; stopAuto(false);
+    setTimeout(function () { if (scrollY <= 24) { showCueOnce(); } }, 1500);
+  }
+  function stopAuto(finished) {
+    running = false;
+    if (listenersOn) { listenersOn = false; INTERVENE.forEach(function (ev) { removeEventListener(ev, onUser); }); }
+    if (finished) { showCueOnce(); }
+  }
+  function startAuto() {
+    if (document.hidden) {
+      document.addEventListener('visibilitychange', function f() { if (!document.hidden) { document.removeEventListener('visibilitychange', f); setTimeout(startAuto, 1500); } });
+      return;
+    }
+    if (userTouched || scrollY > 24) { stopAuto(false); return; }
+    var from = scrollY, target = invite.getBoundingClientRect().top + scrollY - innerHeight * LIFT, dist = target - from;
+    if (dist < 40) { stopAuto(false); return; }
+    var dur = Math.min(Math.max(dist / SPEED_PX_S * 1000, 2600), MAX_DUR_MS), prev = performance.now(), elapsed = 0, last = from;
+    running = true;
+    (function step(now) {
+      if (!running) { return; }
+      if (Math.abs(scrollY - last) > STOP_PX) { stopAuto(false); return; }
+      elapsed += Math.min(now - prev, 50); prev = now;
+      var p = Math.min(elapsed / dur, 1);
+      scrollTo(0, from + dist * (1 - Math.cos(Math.PI * p)) / 2);
+      last = scrollY;
+      if (p < 1) { requestAnimationFrame(step); } else { stopAuto(true); }
+    })(prev);
+  }
+  new MutationObserver(function (_, observer) {
+    if (!env.classList.contains('gone')) { return; }
+    observer.disconnect();
+    if (reduced) { showCue(false); return; }
+    since = performance.now(); listenersOn = true;
+    INTERVENE.forEach(function (ev) { addEventListener(ev, onUser, { passive: true }); });
+    setTimeout(startAuto, HOLD_MS);
+  }).observe(env, { attributes: true, attributeFilter: ['class'] });
 })();
 
 </script>
