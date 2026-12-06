@@ -2,12 +2,12 @@
 const NS = 'http://www.w3.org/2000/svg';
 const H = 210;
 const FRAME_MS = 1000 / 20;
-const COMPACT = 0.40;
+const COMPACT = 0.22;
 
 const V = {
   top: 120, tier: 84, tie: [8, 112],
   hemC1: [120, 64], hemC2: [52, 96], tierC1: [84, 48], tierC2: [36, 84],
-  folds: 11, bodyTop: .07, bodyBot: .03, tierTop: .06, tierBot: .02,
+  folds: 11, bodyTop: .06, bodyBot: .03, tierTop: .05, tierBot: .02,
   tails: [{ c1: [28, 124], c2: [22, 140], tip: [4, 148], width: 16, amp: 1 }],
   speed: 1,
 };
@@ -197,7 +197,7 @@ function mountCornerVeils({ revealClass = 'revealed' } = {}) {
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const svg = document.createElementNS(NS, 'svg');
   svg.setAttribute('aria-hidden', 'true');
-  svg.style.cssText = `position:fixed;left:0;top:0;width:100%;height:${H}px;z-index:50;pointer-events:none;overflow:visible;opacity:0;-webkit-mask-image:linear-gradient(180deg,#000 50%,transparent 80%);mask-image:linear-gradient(180deg,#000 50%,transparent 80%)`;
+  svg.style.cssText = `position:fixed;left:0;top:0;width:100%;height:${H}px;z-index:50;pointer-events:none;overflow:visible;opacity:0;-webkit-mask-image:linear-gradient(180deg,#000 42%,transparent 72%);mask-image:linear-gradient(180deg,#000 42%,transparent 72%)`;
   const colDefs = el('defs', {}, svg);
   colDefs.innerHTML = `<linearGradient id="vcol" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="390" y2="0">
     <stop offset="0" stop-color="#fff"/><stop class="e" offset=".06" stop-color="#fff"/><stop class="m" offset=".12" stop-color="#fff"/><stop class="m" offset=".88" stop-color="#fff"/><stop class="e" offset=".94" stop-color="#fff"/><stop offset="1" stop-color="#fff"/>
@@ -225,7 +225,7 @@ function mountCornerVeils({ revealClass = 'revealed' } = {}) {
   layout();
   addEventListener('resize', layout);
 
-  let lastY = scrollY, speed = 0, compact = scrollY > innerHeight * .35 ? COMPACT : 1, enter = 0;
+  let lastY = scrollY, speed = 0, compact = scrollY > innerHeight * .35 ? COMPACT : 1, fade = scrollY > innerHeight * .35 ? 0 : 1, enter = 0;
   let revealed = document.body.classList.contains(revealClass);
   new MutationObserver(() => { revealed = document.body.classList.contains(revealClass) || revealed; }).observe(document.body, { attributes: true, attributeFilter: ['class'] });
 
@@ -234,7 +234,7 @@ function mountCornerVeils({ revealClass = 'revealed' } = {}) {
     groups[0].setAttribute('transform', `translate(-4 ${f(drop)}) scale(${k.toFixed(3)})`);
     groups[1].setAttribute('transform', `translate(${width + 4} ${f(drop)}) scale(${(-k).toFixed(3)} ${k.toFixed(3)})`);
     const open = Math.min(1, Math.max(0, (compact - COMPACT) / (1 - COMPACT)));
-    svg.style.opacity = f(e * lerp(.8, 1, open) * 100) / 100;
+    svg.style.opacity = f(e * lerp(.8, 1, open) * fade * 100) / 100;
     midStops.forEach(m => m.setAttribute('stop-opacity', f(lerp(.22, 1, open) * 100) / 100));
   }
 
@@ -243,6 +243,7 @@ function mountCornerVeils({ revealClass = 'revealed' } = {}) {
       if (!revealed) { return; }
       enter = 1;
       compact = scrollY > innerHeight * .35 ? COMPACT : 1;
+      fade = scrollY > innerHeight * .35 ? 0 : 1;
       state.forEach((s, i) => draw(parts[i], V, s));
       place();
     };
@@ -264,6 +265,7 @@ function mountCornerVeils({ revealClass = 'revealed' } = {}) {
     speed = lerp(speed, v, 1 - Math.exp(-dt * 6));
     const gustTarget = Math.tanh(Math.abs(speed) / 1500);
     compact = lerp(compact, y > innerHeight * .35 ? COMPACT : 1, 1 - Math.exp(-dt * 7));
+    fade = lerp(fade, y > innerHeight * .35 ? 0 : 1, 1 - Math.exp(-dt * 7));
     if (revealed) { enter = Math.min(1, enter + dt / 1.3); }
     const e = 1 - Math.pow(1 - enter, 3);
     state.forEach((s, i) => {
