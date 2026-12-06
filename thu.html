@@ -1968,11 +1968,14 @@ document.getElementById('env').dataset.hold = '1500';
     clearInterval(timer);
     if (b.classList.contains('sealed') && !env.classList.contains('open')) {
       env.click();
-      document.addEventListener('click', function f(e) {
-        document.removeEventListener('click', f, true);
+      var wake = ['click', 'touchend', 'pointerup', 'keydown'];
+      var startMusic = function (e) {
         var musicBtn = document.getElementById('music-btn');
-        if (!musicBtn.contains(e.target) && musicBtn.getAttribute('aria-pressed') === 'false') { musicBtn.click(); }
-      }, true);
+        if (musicBtn.contains(e.target)) { wake.forEach(function (n) { document.removeEventListener(n, startMusic, true); }); return; }
+        if (document.getElementById('bgm').paused) { musicBtn.click(); }
+        if (!document.getElementById('bgm').paused) { wake.forEach(function (n) { document.removeEventListener(n, startMusic, true); }); }
+      };
+      wake.forEach(function (n) { document.addEventListener(n, startMusic, true); });
     }
   }
   env.addEventListener('click', pauseCountdown, true);
