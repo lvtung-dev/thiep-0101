@@ -1,0 +1,11 @@
+.dd-a { margin: 28px auto 0; width: min(100%, 420px); text-align: left; }
+.dd-a p { font: 500 17px/1.7 var(--serif); color: var(--on-photo); overflow-wrap: anywhere; }
+.dd-a p + p { margin-top: 10px; }
+.dd-a b { color: var(--gold-3); font-weight: 600; }
+.dd-a-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; margin-top: 20px; padding-bottom: 16px; }
+.dd-a-actions .btn { flex: 1 1 0; min-height: 44px; }
+@media (prefers-reduced-motion: reduce) { .dd-a * { animation: none !important; transition: none !important; } }
+
+#message { min-height: 96px !important; overflow-y: auto !important; }
+
+.dd-a a[href^="tel:"] { display: inline-block; min-height: 44px; line-height: 42px; padding: 0 16px; border: 1px solid var(--gold-2); border-radius: 999px; background: rgba(251, 245, 234, .08); color: var(--gold-3); text-decoration: none; }
