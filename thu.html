@@ -576,6 +576,8 @@ section.sheet.invite .frame, section.sheet.story .story-card, section.sheet.date
 
 /* O mau 2x2, mep toi 1px (khong vien kep) */
 .swatches { display: grid; grid-template-columns: repeat(2, 132px); justify-content: center; gap: 20px 32px; }
+/* Y-rieng: mep 3px day noi dung vao 3px so voi X, dich luoi swatch phai 3px de le trai khop (G4#10) */
+.swatches { transform: translateX(3px); }
 .swatches li::before { width: 52px; height: 52px; box-shadow: 0 0 0 1px rgba(3, 18, 12, .55), 0 6px 10px -6px rgba(3, 18, 12, .55); }
 .swatches li:nth-child(1)::before { background: url(img/nhung-tron-xanh.jpg) center / 160px auto, #0e4d3a; }
 .swatches li:nth-child(2)::before { background: url(img/cotton.jpg) center / 200px auto, #f3f0e4; background-blend-mode: soft-light; }
