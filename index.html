@@ -280,6 +280,8 @@ section.sheet { padding-block: 48px; text-align: center; }
 .venue-photo { position: absolute; inset: 0; background: url(img/a1.jpg) center 40% / cover; transform: translate3d(0, var(--vy, 0), 0); will-change: transform; }
 .venue::before { content: ""; position: absolute; inset: 0; z-index: 1; background: linear-gradient(180deg, var(--paper) 0, rgba(243, 240, 228, 0) 80px), linear-gradient(180deg, rgba(6, 18, 12, .35) 0%, rgba(6, 18, 12, 0) 22%, rgba(6, 18, 12, 0) 38%, rgba(6, 18, 12, .78) 66%, rgba(6, 18, 12, .92) 100%); }
 .venue-inner { position: relative; z-index: 2; min-height: 100vh; min-height: 100svh; display: grid; align-content: end; justify-items: center; padding: 96px 24px calc(64px + env(safe-area-inset-bottom)); text-align: center; }
+.hero .kicker { display: inline-block; background: rgba(3, 18, 12, .85); padding: 8px 16px; border-radius: 999px; }
+.venue .kicker { display: inline-block; background: rgba(3, 18, 12, .85); padding: 8px 16px; border-radius: 999px; }
 .venue .kicker { color: var(--gold-3); text-shadow: 0 1px 3px rgba(0,0,0,.9), 0 0 4px rgba(0,0,0,.9), 0 0 14px rgba(0,0,0,.7); }
 .date-sec .kicker, .program .kicker, .attire .kicker, .album .kicker { color: var(--gold-3); }
 .venue h2 { margin-top: 16px; }
