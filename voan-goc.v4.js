@@ -2,7 +2,7 @@
 const NS = 'http://www.w3.org/2000/svg';
 const H = 210;
 const FRAME_MS = 1000 / 20;
-const COMPACT = 0.55;
+const COMPACT = 0.40;
 
 const V = {
   top: 120, tier: 84, tie: [8, 112],
@@ -80,8 +80,8 @@ function edge(root, w, strong, glowRoot) {
     el('path', { fill: 'none', stroke: '#fff', 'stroke-opacity': .09 * strong, 'stroke-width': 3.6 * w, 'stroke-linecap': 'round' }, glowRoot),
     el('path', { fill: 'none', stroke: '#c9a96e', 'stroke-opacity': .5 * strong, 'stroke-width': .7 * w, transform: 'translate(0 .45)' }, root),
     el('path', { fill: 'none', stroke: '#fff8ec', 'stroke-opacity': .8 * strong, 'stroke-width': .6 * w }, root),
-    el('path', { fill: 'none', stroke: '#fffdf6', 'stroke-opacity': .95 * strong, 'stroke-width': 1.1 * w, 'stroke-linecap': 'round', 'stroke-dasharray': '0 3.2 0 7.1 0 4.5 0 2.4 0 9.3 0 5.2' }, root),
-    el('path', { fill: 'none', stroke: '#c9a96e', 'stroke-opacity': .55 * strong, 'stroke-width': .8 * w, 'stroke-linecap': 'round', 'stroke-dasharray': '0 5.6 0 3.9 0 8.2', 'stroke-dashoffset': 2.1 }, root),
+    el('path', { fill: 'none', stroke: '#fffdf6', 'stroke-opacity': .5 * strong, 'stroke-width': 1.1 * w, 'stroke-linecap': 'round' }, root),
+    el('path', { fill: 'none', stroke: '#c9a96e', 'stroke-opacity': .35 * strong, 'stroke-width': .8 * w, 'stroke-linecap': 'round' }, root),
   ];
 }
 function pearl(root, side, r) {
@@ -105,7 +105,7 @@ function build(root, V, side) {
   const tierFolds = Array.from({ length: 5 }, (_, i) => softFold(foldRoot, 50 + i * 3 + side));
   tails.forEach((t, j) => { t.folds = [0, 1, 2].map(k => softFold(glowRoot, 90 + j * 5 + k)); });
   const edges = [edge(root, 1, 1, glowRoot), edge(root, .8, .42, glowRoot), ...V.tails.map((_, j) => edge(root, .75, j ? .6 : .85, glowRoot))];
-  const glints = [0, 1, 2, 3].map(() => el('circle', { r: 2.2, fill: `url(#vg${side})` }, root));
+  const glints = [0, 1, 2, 3].map(() => el('circle', { r: 1.6, fill: `url(#vg${side})` }, root));
 
   let gather = 'M0 0', x = 0, i = 0;
   while (x < V.top) {
@@ -197,7 +197,7 @@ function mountCornerVeils({ revealClass = 'revealed' } = {}) {
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const svg = document.createElementNS(NS, 'svg');
   svg.setAttribute('aria-hidden', 'true');
-  svg.style.cssText = `position:fixed;left:0;top:0;width:100%;height:${H}px;z-index:50;pointer-events:none;overflow:visible;opacity:0;-webkit-mask-image:linear-gradient(180deg,#000 62%,transparent 92%);mask-image:linear-gradient(180deg,#000 62%,transparent 92%)`;
+  svg.style.cssText = `position:fixed;left:0;top:0;width:100%;height:${H}px;z-index:50;pointer-events:none;overflow:visible;opacity:0;-webkit-mask-image:linear-gradient(180deg,#000 50%,transparent 80%);mask-image:linear-gradient(180deg,#000 50%,transparent 80%)`;
   const colDefs = el('defs', {}, svg);
   colDefs.innerHTML = `<linearGradient id="vcol" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="390" y2="0">
     <stop offset="0" stop-color="#fff"/><stop class="e" offset=".06" stop-color="#fff"/><stop class="m" offset=".12" stop-color="#fff"/><stop class="m" offset=".88" stop-color="#fff"/><stop class="e" offset=".94" stop-color="#fff"/><stop offset="1" stop-color="#fff"/>
@@ -272,7 +272,7 @@ function mountCornerVeils({ revealClass = 'revealed' } = {}) {
       s.gust = lerp(s.gust, gustTarget, 1 - Math.exp(-dt * (gustTarget > s.gust ? 7 : 1.8)));
       s.sway = w;
       s.time = t;
-      s.amp = 1.6 + .9 * Math.abs(w) + 4.2 * s.gust + (1 - e) * 5;
+      s.amp = 1.6 + .9 * Math.abs(w) + 4.2 * s.gust + (1 - e) * 2.5;
       s.phase += dt * V.speed * (1.7 + 4.5 * s.gust);
       const target = .1 * w + .34 * s.gust * Math.sign(speed || 1) + (1 - e) * .5;
       s.swingV += (-(s.swing - target) * 20 - s.swingV * 6.3) * dt;
