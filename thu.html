@@ -1278,7 +1278,7 @@ body.v6-paused .v6-count .pg { animation-play-state: paused; }
   <svg class="i on" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18V5l11-2v13"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="17.5" cy="16" r="2.5"/></svg>
   <svg class="i off" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18V5l11-2v13"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="17.5" cy="16" r="2.5"/><path d="M3 3l18 18"/></svg>
 </button>
-<audio id="bgm" loop preload="none" data-src="50-nam-ve-sau.m4a"></audio>
+<audio id="bgm" loop preload="auto" data-src="50-nam-ve-sau.m4a"></audio>
 
 
 <main>
@@ -1502,6 +1502,7 @@ body.v6-paused .v6-count .pg { animation-play-state: paused; }
   }
   if (bgm.dataset.src) {
     bgm.src = bgm.dataset.src;
+    fetch(bgm.src).catch(function () {});
     musicBtn.hidden = false;
     musicBtn.addEventListener('click', function () { setMusic(bgm.paused); });
   }
