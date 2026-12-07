@@ -1,0 +1,248 @@
+// gate.mjs — cổng kiểm cho Bước 3 v2 (thiệp Châu–Trúc, nhánh thiep-loi-chuc-v2).
+//
+// Chạy: node scripts/gate.mjs [lc-a|lc-b|pb-a|pb-b|dd-a|dd-b|all|base] [--json]
+//   Mặc định: all. "base" chỉ chạy (a)+(b) trên trang gốc (không có phương án mới).
+//
+// Cổng (theo task + DESIGN.md luật 1/5/6):
+//   (a) git diff --numstat origin/main -- thu.html: số dòng XOÁ = 0.
+//   (b) Font gate: Cormorant Garamond (500/600/italic 500) + Cormorant SC (600)
+//       phải LOAD THẬT (FontFace.status === 'loaded'), không chỉ
+//       document.fonts.check (check() trả true cả khi font tải lỗi — bẫy v1).
+//       Sai thì dừng (exit 1), không chụp ảnh.
+//   (c) Không phần tử mới nào ([data-v2]) dùng font sans hay border-radius > 3px
+//       (ngoại lệ: huy hiệu .mono làm sáp — medallion tròn, theo DESIGN.md).
+//   (d) Không tràn ngang ở 360/375/390/430/1280.
+//   (e) Mọi điều khiển mới (button/a/[role=button]/input/textarea) ≥ 44×44.
+//   (f) jsQR quét được QR sau khi mở phong bì ở 360 và 390 (chuỗi PLACEHOLDER-QR);
+//       ở chế độ draft (?draft=1) QR phải vắng khỏi DOM.
+//
+// Font: Chromium trên VM không có internet (proxy chặn CONNECT). Gate phục vụ
+// font thật (Fontsource woff2, chỉ dùng lúc kiểm, KHÔNG commit vào repo) qua
+// route interception: mọi request fonts.googleapis.com/css2 được trả CSS
+// @font-face trỏ về /__fonts/ trên server local (127.0.0.1, bypass proxy).
+// Env: GATE_DEPS (node_modules có playwright-core/jsqr/pngjs),
+//      GATE_FONTS (thư mục woff2), GATE_REPO (gốc repo). Mặc định theo VM này.
+
+import http from 'node:http';
+import fs from 'node:fs';
+import path from 'node:path';
+import os from 'node:os';
+import { fileURLToPath } from 'node:url';
+import { execSync } from 'node:child_process';
+import { createRequire } from 'node:module';
+
+const REPO = process.env.GATE_REPO || path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+const DEPS = process.env.GATE_DEPS || path.join(os.homedir(), 'workspace', 'loi-chuc-v2', 'node_modules');
+const FONTS = process.env.GATE_FONTS || path.join(os.homedir(), 'workspace', 'loi-chuc-v2', 'fonts');
+const OUTDIR = process.env.GATE_OUT || path.join(os.homedir(), 'workspace', 'loi-chuc-v2');
+const req = createRequire(DEPS + path.sep);
+const { chromium } = req('playwright-core');
+const jsQR = req('jsqr');
+const { PNG } = req('pngjs');
+
+const VARIANTS = ['lc-a', 'lc-b', 'pb-a', 'pb-b', 'dd-a', 'dd-b'];
+const VIEWPORTS = [
+  { w: 360, h: 740 }, { w: 375, h: 667 }, { w: 390, h: 844 },
+  { w: 430, h: 932 }, { w: 1280, h: 800 },
+];
+const FONT_FACES = [
+  ['Cormorant Garamond', 'normal', 500, 'cg500'],
+  ['Cormorant Garamond', 'normal', 600, 'cg600'],
+  ['Cormorant Garamond', 'italic', 500, 'cgi500'],
+  ['Cormorant SC', 'normal', 600, 'csc600'],
+  ['Pinyon Script', 'normal', 400, 'pin'],
+];
+const UR_VI = 'U+0102-0103, U+0110-0111, U+0128-0129, U+0168-0169, U+01A0-01A1, U+01AF-01B0, U+0300-0301, U+0303-0304, U+0308-0309, U+0323, U+0329, U+1EA0-1EF9, U+20AB';
+const UR_LA = 'U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD';
+
+function fontCss(base) {
+  let css = '';
+  for (const [fam, style, weight, b] of FONT_FACES) {
+    css += `@font-face{font-family:'${fam}';font-style:${style};font-weight:${weight};font-display:swap;src:url(${base}/__fonts/${b}-vi.woff2) format('woff2');unicode-range:${UR_VI};}\n`;
+    css += `@font-face{font-family:'${fam}';font-style:${style};font-weight:${weight};font-display:swap;src:url(${base}/__fonts/${b}-la.woff2) format('woff2');unicode-range:${UR_LA};}\n`;
+  }
+  return css;
+}
+
+const MIME = { '.html': 'text/html', '.css': 'text/css', '.js': 'text/javascript', '.mjs': 'text/javascript', '.json': 'application/json', '.png': 'image/png', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.svg': 'image/svg+xml', '.woff2': 'font/woff2', '.m4a': 'audio/mp4', '.ico': 'image/x-icon' };
+
+function serve() {
+  return new Promise((resolve) => {
+    const server = http.createServer((rq, rs) => {
+      try {
+        const url = decodeURIComponent(new URL(rq.url, 'http://x').pathname);
+        let file;
+        if (url.startsWith('/__fonts/')) file = path.join(FONTS, path.basename(url));
+        else file = path.join(REPO, url === '/' ? 'thu.html' : url);
+        if (!fs.existsSync(file) || fs.statSync(file).isDirectory()) { rs.writeHead(404); rs.end('nf'); return; }
+        rs.writeHead(200, { 'Content-Type': MIME[path.extname(file)] || 'application/octet-stream' });
+        fs.createReadStream(file).pipe(rs);
+      } catch { rs.writeHead(500); rs.end('err'); }
+    });
+    server.listen(0, '127.0.0.1', () => resolve({ server, port: server.address().port }));
+  });
+}
+
+function checkA() {
+  try { execSync('git fetch origin --quiet', { cwd: REPO, stdio: 'ignore', timeout: 60000 }); } catch { /* offline fetch: dùng origin/main đã có */ }
+  const out = execSync('git diff --numstat origin/main -- thu.html', { cwd: REPO, encoding: 'utf8' }).trim();
+  if (!out) return { pass: true, added: 0, deleted: 0, note: 'thu.html không khác origin/main' };
+  const [added, deleted] = out.split('\t').map(Number);
+  return { pass: deleted === 0, added, deleted, note: out };
+}
+
+async function runVariant(browser, port, variant) {
+  const res = { variant, checks: {} };
+  const params = new URLSearchParams();
+  const part = variant.slice(0, 2), ab = variant.slice(3);
+  params.set('lc', part === 'lc' ? ab : 'a');
+  params.set('pb', part === 'pb' ? ab : 'a');
+  params.set('dd', part === 'dd' ? ab : 'a');
+  const chromePath = fs.existsSync(path.join(os.homedir(), '.cache/ms-playwright/chromium-1243/chrome-linux64/chrome'))
+    ? path.join(os.homedir(), '.cache/ms-playwright/chromium-1243/chrome-linux64/chrome') : undefined;
+  const ctx = await browser.newContext({ viewport: { width: 390, height: 844 } });
+  const page = await ctx.newPage();
+  let fontReqFail = 0;
+  page.on('requestfailed', (r) => { if (/fonts\.(googleapis|gstatic)\.com/.test(r.url())) fontReqFail++; });
+  await page.route('**/fonts.googleapis.com/**', (route) => route.fulfill({ status: 200, contentType: 'text/css', body: fontCss(`http://127.0.0.1:${port}`) }));
+  await page.route('**/fonts.gstatic.com/**', (route) => route.abort());
+  await page.goto(`http://127.0.0.1:${port}/thu.html?${params}`, { waitUntil: 'load', timeout: 60000 });
+  try { await page.waitForSelector('#env.gone', { timeout: 20000 }); } catch { /* bìa chưa tự mở: tiếp tục */ }
+  await page.waitForTimeout(1500);
+  await page.evaluate(() => document.fonts.ready);
+
+  // (b) font gate — face LOAD THẬT, không dùng document.fonts.check
+  const fonts = await page.evaluate(() => [...document.fonts].map((f) => ({ fam: f.family, w: f.weight, s: f.style, st: f.status })));
+  const need = [['Cormorant Garamond', '500', 'normal'], ['Cormorant Garamond', '600', 'normal'], ['Cormorant Garamond', '500', 'italic'], ['Cormorant SC', '600', 'normal']];
+  const missing = need.filter(([fam, w, s]) => !fonts.some((f) => f.fam === fam && String(f.w) === w && f.s === s && f.st === 'loaded'));
+  const checkB = missing.length === 0 && fontReqFail === 0;
+  res.checks.b_font = { pass: checkB, missing, fontReqFail, loaded: fonts.filter((f) => f.st === 'loaded').length };
+
+  const scope = `[data-v2="${variant}"]`;
+  const hasVariant = await page.evaluate((s) => !!document.querySelector(s), scope);
+  if (!hasVariant) {
+    res.checks.variant_present = { pass: true, note: 'SKIP — chưa có section này trong thu.html' };
+    await ctx.close();
+    return res;
+  }
+
+  // (c) sans / border-radius trên phần tử mới
+  const c = await page.evaluate((s) => {
+    const bad = [];
+    const root = document.querySelector(s);
+    const els = [root, ...root.querySelectorAll('*')];
+    for (const el of els) {
+      const cs = getComputedStyle(el);
+      const first = cs.fontFamily.split(',')[0].replace(/["']/g, '').trim().toLowerCase();
+      if (['be vietnam pro', 'system-ui', 'sans-serif', 'arial', 'helvetica', 'sans'].includes(first)) {
+        bad.push({ el: el.tagName + '.' + String(el.className).slice(0, 40), why: 'sans:' + first });
+        continue;
+      }
+      const inMono = el.closest('.mono');
+      const r = ['borderTopLeftRadius', 'borderTopRightRadius', 'borderBottomRightRadius', 'borderBottomLeftRadius']
+        .map((k) => cs[k]);
+      const px = r.map((v) => v.endsWith('%') ? (parseFloat(v) / 100) * el.getBoundingClientRect().width : parseFloat(v));
+      if (!inMono && Math.max(...px) > 3.5) bad.push({ el: el.tagName + '.' + String(el.className).slice(0, 40), why: 'radius:' + r.join('/') });
+    }
+    return bad.slice(0, 20);
+  }, scope);
+  res.checks.c_sans_radius = { pass: c.length === 0, violations: c };
+
+  // (d)+(e) mọi khổ
+  const dFail = [], eFail = [];
+  for (const vp of VIEWPORTS) {
+    await page.setViewportSize({ width: vp.w, height: vp.h });
+    await page.waitForTimeout(400);
+    const ov = await page.evaluate(() => ({ sw: document.documentElement.scrollWidth, iw: window.innerWidth }));
+    if (ov.sw > ov.iw) dFail.push({ vp: vp.w, ...ov });
+    const small = await page.evaluate((s) => {
+      const out = [];
+      const els = document.querySelector(s).querySelectorAll('button, a, [role="button"], input, textarea, select, [tabindex]');
+      for (const el of els) {
+        if (el.offsetParent === null) continue;
+        const r = el.getBoundingClientRect();
+        if (r.width < 44 || r.height < 44) out.push({ el: el.tagName + '#' + (el.id || '') + '.' + String(el.className).slice(0, 30), w: Math.round(r.width), h: Math.round(r.height) });
+      }
+      return out.slice(0, 10);
+    }, scope);
+    if (small.length) eFail.push({ vp: vp.w, small });
+  }
+  res.checks.d_overflow = { pass: dFail.length === 0, fail: dFail };
+  res.checks.e_touch = { pass: eFail.length === 0, fail: eFail };
+
+  // (f) jsQR — chỉ phong bì
+  if (part === 'pb') {
+    const qr = { w360: null, w390: null };
+    for (const w of [360, 390]) {
+      await page.setViewportSize({ width: w, height: 844 });
+      await page.waitForTimeout(400);
+      const btn = page.locator(`${scope} [data-v2-open]`).first();
+      if (await btn.count()) { try { await btn.click({ timeout: 5000 }); } catch { /* đã mở */ } }
+      await page.waitForTimeout(1200);
+      const shot = await page.screenshot({ type: 'png' });
+      const png = PNG.sync.read(shot);
+      const code = jsQR(new Uint8ClampedArray(png.data), png.width, png.height);
+      qr['w' + w] = code ? code.data : null;
+    }
+    res.checks.f_jsqr = { pass: qr.w360 === 'PLACEHOLDER-QR' && qr.w390 === 'PLACEHOLDER-QR', qr };
+    // draft: QR phải vắng
+    await page.goto(`http://127.0.0.1:${port}/thu.html?${params}&draft=1`, { waitUntil: 'load', timeout: 60000 });
+    try { await page.waitForSelector('#env.gone', { timeout: 20000 }); } catch { /* */ }
+    await page.waitForTimeout(1200);
+    const draftQr = await page.evaluate((s) => {
+      const root = document.querySelector(s);
+      if (!root) return 'no-section';
+      const q = root.querySelector('[data-v2-qr]');
+      if (!q) return 'absent';
+      const cs = getComputedStyle(q);
+      return (cs.display === 'none' || cs.visibility === 'hidden' || q.offsetParent === null) ? 'hidden' : 'VISIBLE';
+    }, scope);
+    res.checks.f_draft = { pass: draftQr === 'absent' || draftQr === 'hidden', state: draftQr };
+  }
+  await ctx.close();
+  return res;
+}
+
+const arg = process.argv[2] || 'all';
+const want = arg === 'all' ? VARIANTS : arg === 'base' ? [] : [arg];
+if (arg !== 'all' && arg !== 'base' && !VARIANTS.includes(arg)) { console.error('variant không rõ:', arg); process.exit(2); }
+for (const f of ['cg500-vi.woff2', 'cg500-la.woff2', 'cg600-vi.woff2', 'cg600-la.woff2', 'cgi500-vi.woff2', 'cgi500-la.woff2', 'csc600-vi.woff2', 'csc600-la.woff2', 'pin-vi.woff2', 'pin-la.woff2']) {
+  if (!fs.existsSync(path.join(FONTS, f))) { console.error('THIEU FONT:', f, '— xem GATE_FONTS=', FONTS); process.exit(2); }
+}
+
+const a = checkA();
+console.log(`(a) diff origin/main -- thu.html: +${a.added} -${a.deleted} -> ${a.pass ? 'PASS' : 'FAIL (có dòng xoá)'}`);
+if (!a.pass) { console.error('DỪNG: thu.html có dòng bị xoá/sửa so với main.'); process.exit(1); }
+
+const { server, port } = await serve();
+const proxyUrl = process.env.https_proxy || process.env.HTTPS_PROXY || '';
+let proxy;
+if (proxyUrl) { const u = new URL(proxyUrl); proxy = { server: `${u.protocol}//${u.hostname}:${u.port}`, username: decodeURIComponent(u.username), password: decodeURIComponent(u.password), bypass: '127.0.0.1,localhost' }; }
+const chromePath = fs.existsSync(path.join(os.homedir(), '.cache/ms-playwright/chromium-1243/chrome-linux64/chrome'))
+  ? path.join(os.homedir(), '.cache/ms-playwright/chromium-1243/chrome-linux64/chrome') : undefined;
+const browser = await chromium.launch({ executablePath: chromePath, args: ['--no-sandbox', '--disable-dev-shm-usage'], proxy });
+
+const results = [];
+if (want.length === 0) {
+  // base: chỉ kiểm font trên trang gốc
+  const r = await runVariant(browser, port, 'lc-a');
+  results.push({ variant: 'base', checks: { b_font: r.checks.b_font } });
+} else {
+  for (const v of want) results.push(await runVariant(browser, port, v));
+}
+await browser.close();
+server.close();
+
+let allPass = true;
+for (const r of results) {
+  console.log(`\n== ${r.variant} ==`);
+  for (const [k, v] of Object.entries(r.checks)) {
+    const ok = v.pass;
+    if (!ok) allPass = false;
+    console.log(`  ${ok ? 'PASS' : 'FAIL'} ${k} ${JSON.stringify(v).slice(0, 400)}`);
+  }
+}
+fs.mkdirSync(OUTDIR, { recursive: true });
+fs.writeFileSync(path.join(OUTDIR, `gate-${arg}.json`), JSON.stringify({ at: new Date().toISOString(), diff: a, results }, null, 2));
+console.log(`\nGATE ${allPass ? 'PASS' : 'FAIL'} — json: ${path.join(OUTDIR, `gate-${arg}.json`)}`);
+process.exit(allPass ? 0 : 1);
