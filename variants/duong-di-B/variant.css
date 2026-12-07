@@ -1,13 +1,20 @@
+.venue-inner::before { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 88%; z-index: 0; pointer-events: none; background: linear-gradient(180deg, rgba(24, 12, 8, 0) 0%, rgba(24, 12, 8, .6) 22%, rgba(24, 12, 8, .85) 100%); }
+.venue-inner > * { position: relative; z-index: 1; }
+.venue h2 { background: rgba(20, 10, 8, .55); padding: 8px 10px; border-radius: 2px; text-shadow: 0 1px 12px rgba(0, 0, 0, .65); }
+.venue .addr, .venue .kicker { text-shadow: 0 1px 12px rgba(0, 0, 0, .65); }
+.venue .addr { font-size: var(--fs-md); font-family: var(--serif); letter-spacing: .02em; line-height: 1.5; }
+.venue .time { font-style: normal; opacity: 1; text-shadow: 0 1px 8px rgba(0, 0, 0, .65); }
 .dd-b { margin: 28px auto 0; width: min(100%, 420px); text-align: left; }
 .dd-b-grid { display: grid; grid-template-columns: 1fr; gap: 8px; }
-.dd-b-pin { background: rgba(251, 245, 234, .08); border: 1px solid rgba(251, 245, 234, .35); border-radius: 10px; padding: 10px 14px; min-height: 44px; overflow-wrap: anywhere; }
+.dd-b-pin { padding: 2px 0; overflow-wrap: anywhere; }
 .dd-b-pin b { display: inline; font: 600 var(--fs-md)/1.5 var(--sans); color: var(--gold-3); }
 .dd-b-pin span { display: inline; font: 500 var(--fs-md)/1.5 var(--serif); color: var(--on-photo); }
 .dd-b-pin a { color: var(--gold-3); }
 .dd-b-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; margin-top: 20px; padding-bottom: 16px; }
 .dd-b-actions .btn { flex: 1 1 0; min-height: 44px; }
+.venue .dd-b-actions .btn:not(.solid) { padding: 0 16px; border: 1px solid rgba(243, 235, 221, .75); border-radius: 2px; background: rgba(251, 245, 234, .08); color: var(--on-photo); text-decoration: none; box-shadow: none; }
 @media (prefers-reduced-motion: reduce) { .dd-b * { animation: none !important; transition: none !important; } }
 
 #message { min-height: 96px !important; overflow-y: auto !important; }
 
-.dd-b-pin a[href^="tel:"] { display: inline-block; min-height: 44px; line-height: 44px; padding: 0 4px; }
+.dd-b-pin a[href^="tel:"] { display: inline-block; min-height: 44px; line-height: 42px; padding: 0 16px; border: 1px solid var(--gold-2); border-radius: 999px; background: rgba(251, 245, 234, .08); color: var(--gold-3); text-decoration: none; }

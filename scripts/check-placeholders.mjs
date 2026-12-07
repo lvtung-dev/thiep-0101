@@ -1,43 +1,88 @@
 // Pre-push guard (G5, rubric-v2): phong bì mừng cưới chỉ được đẩy khi đã
 // có QR thật, hoặc — khi còn giữ chỗ — variant.js phải có cơ chế ẩn
-// phong bì lúc chạy (không render .pb-a/.pb-b khi qrPayload bắt đầu bằng
-// "PLACEHOLDER"). Script này là chốt chặn tĩnh: nó FAIL (exit 1) chỉ khi
-// còn QR giữ chỗ MÀ KHÔNG có cơ chế ẩn — tức phong bì còn hiện với QR giả.
-// Khi đã có QR thật, hoặc khi cơ chế ẩn còn nguyên, script PASS (exit 0).
-// Kiểm tra chạy (DOM thật) thuộc về vòng đo: .pb-a-env/.pb-b-env phải
-// absent khi qrPayload là giữ chỗ.
+// phong bì lúc chạy. Script này kiểm tra NGỮ NGHĨA guard, không kiểm tra
+// sự hiện diện chuỗi: nó đọc khối if early-return và bắt buộc trong khối
+// đó phải có đủ (1) return sớm, (2) cờ hiddenForPlaceholder: true,
+// (3) xuất cờ ra window.__pb*, và khối đó phải đứng TRƯỚC khi tạo DOM
+// phong bì. Gỡ cả khối guard, gỡ return, lật cờ, hay dời guard xuống
+// sau khi tạo DOM đều FAIL (exit 1).
 // Usage: node scripts/check-placeholders.mjs
 import { readFileSync } from 'node:fs';
 import { execSync } from 'node:child_process';
 
 const VARIANTS = [
-  { file: 'variants/phong-bi-A/variant.js', flag: 'hiddenForPlaceholder' },
-  { file: 'variants/phong-bi-B/variant.js', flag: 'hiddenForPlaceholder' },
+  { file: 'variants/phong-bi-A/variant.js', global: '__pbA', section: 'pb-a' },
+  { file: 'variants/phong-bi-B/variant.js', global: '__pbB', section: 'pb-b' },
 ];
+
+function guardBlock(src, ifIdx) {
+  const open = src.indexOf('{', ifIdx);
+  if (open === -1) { return null; }
+  let depth = 0;
+  for (let i = open; i < src.length; i++) {
+    if (src[i] === '{') { depth++; }
+    else if (src[i] === '}') {
+      depth--;
+      if (depth === 0) { return src.slice(open, i + 1); }
+    }
+  }
+  return null;
+}
 
 let fail = false;
 for (const v of VARIANTS) {
   const src = readFileSync(v.file, 'utf8');
+  const errors = [];
   const m = src.match(/qrPayload:\s*'([^']*)'/);
   const payload = m ? m[1] : null;
-  const isPlaceholder = payload !== null && payload.indexOf('PLACEHOLDER') === 0;
-  // Cơ chế ẩn: code phải kiểm tra tiền tố PLACEHOLDER và return sớm trước
-  // khi tạo DOM phong bì (đánh dấu bằng flag hiddenForPlaceholder).
-  const hasGuard =
-    src.includes("indexOf('PLACEHOLDER')") && src.includes(v.flag);
-  console.log(`${v.file}: qrPayload=${payload} placeholder=${isPlaceholder} hideGuard=${hasGuard}`);
   if (payload === null) {
-    console.error(`BLOCKED: ${v.file} không tìm thấy qrPayload.`);
+    errors.push('không tìm thấy qrPayload trong PLACEHOLDERS.');
+  } else if (payload.indexOf('PLACEHOLDER') !== 0) {
+    console.log(`${v.file}: qrPayload=${payload} (QR thật) — không cần guard, PASS.`);
+    continue;
+  }
+  const decl = src.match(/(\w+)\s*=\s*PLACEHOLDERS\.qrPayload\.indexOf\(['"]PLACEHOLDER['"]\)\s*!==?\s*0/);
+  if (!decl) {
+    errors.push('không có biến cờ đọc PLACEHOLDERS.qrPayload.indexOf(\'PLACEHOLDER\').');
+  } else {
+    const flagName = decl[1];
+    const guardIf = src.match(new RegExp('if\\s*\\(\\s*!' + flagName + '\\s*\\)'));
+    if (!guardIf) {
+      errors.push(`không có khối if (!${flagName}) early-return.`);
+    } else {
+      const block = guardBlock(src, guardIf.index);
+      if (block === null) {
+        errors.push(`không đọc được khối if (!${flagName}) (ngoặc nhọn lệch).`);
+      } else {
+        if (!/\breturn\s*;/.test(block)) {
+          errors.push(`khối if (!${flagName}) thiếu return sớm.`);
+        }
+        if (!/hiddenForPlaceholder\s*:\s*true/.test(block)) {
+          errors.push(`khối if (!${flagName}) không đặt hiddenForPlaceholder: true.`);
+        }
+        if (!new RegExp('window\\.' + v.global + '\\s*=').test(block)) {
+          errors.push(`khối if (!${flagName}) không xuất cờ ra window.${v.global}.`);
+        }
+      }
+      const sectionIdx = src.indexOf("el('section'");
+      if (sectionIdx !== -1 && guardIf.index > sectionIdx) {
+        errors.push(`khối if (!${flagName}) đứng SAU khi tạo DOM phong bì — guard tới muộn, phong bì đã render.`);
+      }
+      const insertIdx = src.indexOf('insertBefore(sec');
+      if (insertIdx !== -1 && guardIf.index > insertIdx) {
+        errors.push(`khối if (!${flagName}) đứng SAU insertBefore(sec) — phong bì đã gắn vào trang.`);
+      }
+    }
+  }
+  if (errors.length) {
     fail = true;
-  } else if (isPlaceholder && !hasGuard) {
-    console.error(
-      `BLOCKED: ${v.file} còn QR giữ chỗ mà không có cơ chế ẩn phong bì (G5) — phong bì sẽ hiện với QR giả.`
-    );
-    fail = true;
+    console.error(`BLOCKED: ${v.file} (qrPayload=${payload}):`);
+    for (const e of errors) { console.error('  - ' + e); }
+  } else {
+    console.log(`${v.file}: qrPayload=${payload} placeholder=true guard=OK (early-return + flag + export, trước khi tạo DOM).`);
   }
 }
 
-// Đối chiếu bằng grep toàn thư mục variants/ (bằng chứng PLACEHOLDER còn ở đâu).
 try {
   const out = execSync('grep -rn "PLACEHOLDER" variants/ --include="*.js" --include="*.css" || true', {
     encoding: 'utf8',

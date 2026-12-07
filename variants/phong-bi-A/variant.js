@@ -48,7 +48,9 @@
     msg.style.minHeight = '96px';
     var fixH = function () { msg.style.height = 'auto'; msg.style.height = Math.max(96, msg.scrollHeight) + 'px'; };
     msg.addEventListener('input', fixH);
-    fixH();
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', fixH, { once: true });
+    } else { fixH(); }
   }
   if (!HAS_REAL_QR) {
     // G5: không render khối phong bì — kiểm DOM: .pb-a/.pb-a-env absent.
@@ -69,7 +71,7 @@
   var body = el('div', 'pb-a-body');
   body.appendChild(el('div', 'pb-a-flap'));
   body.appendChild(el('div', 'pb-a-seal'));
-  var label = el('p', 'pb-a-label', 'Một lời nhắn nhỏ');
+  var label = el('p', 'pb-a-label', 'Một món quà nhỏ');
   label.appendChild(el('span', 'pb-a-hint', 'Chạm để mở'));
   body.appendChild(label);
   btn.appendChild(body);
@@ -97,13 +99,13 @@
   var num = el('p', 'pb-a-num', PLACEHOLDERS.accountNumber);
   num.setAttribute('data-draft', 'true');
   card.appendChild(num);
-  var copy = el('button', 'pb-a-copy', 'Sao chép số tài khoản');
+  var copy = el('button', 'pb-a-copy', 'Sao chép số');
   copy.type = 'button';
   card.appendChild(copy);
   var copied = el('p', 'pb-a-copied');
   copied.setAttribute('role', 'status');
   card.appendChild(copied);
-  card.appendChild(el('p', 'pb-a-qrnote', 'QR giữ chỗ.'));
+  card.appendChild(el('p', 'pb-a-howto', 'Quét mã, hoặc chép số rồi chuyển khoản.'));
   var close = el('button', 'pb-a-close', 'Đóng lại');
   close.type = 'button';
   card.appendChild(close);
@@ -123,7 +125,14 @@
         requestAnimationFrame(function () { if (open) { sec.classList.add('card-in'); } });
       });
       // Thu gọn ô đỏ trống sau khi mở xong: chỉ giữ thẻ QR + thông tin.
-      setTimeout(function () { if (open) { sec.classList.add('env-hidden'); } }, reduceMotion ? 0 : 650);
+      setTimeout(function () {
+        if (!open) { return; }
+        sec.classList.add('env-hidden');
+        var r = close.getBoundingClientRect();
+        if (r.bottom > window.innerHeight - 8) {
+          window.scrollBy({ top: r.bottom - window.innerHeight + 16, behavior: reduceMotion ? 'auto' : 'smooth' });
+        }
+      }, reduceMotion ? 0 : 650);
       setTimeout(function () { if (open) { close.focus({ preventScroll: true }); } }, reduceMotion ? 0 : 650);
     } else {
       sec.classList.remove('card-in');

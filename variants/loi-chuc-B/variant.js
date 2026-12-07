@@ -75,13 +75,18 @@
   var rail = el('div', 'lc-b-rail');
   rail.setAttribute('role', 'region');
   rail.setAttribute('aria-label', 'Danh sach loi chuc, cuon ngang');
+  rail.setAttribute('tabindex', '0');
   sec.appendChild(rail);
-  sec.appendChild(el('p', 'lc-b-hint', 'Vuốt ngang để xem thêm →'));
+  var pos = el('p', 'lc-b-pos', '');
+  pos.setAttribute('aria-live', 'polite');
+  sec.appendChild(pos);
   var nav = el('div', 'lc-b-nav');
   var prev = el('button', null, '‹ Trước');
   prev.type = 'button';
+  prev.setAttribute('aria-label', 'Xem lời chúc trước');
   var next = el('button', null, 'Sau ›');
   next.type = 'button';
+  next.setAttribute('aria-label', 'Xem lời chúc sau');
   nav.appendChild(prev);
   nav.appendChild(next);
   nav.hidden = true;
@@ -94,7 +99,7 @@
   sec.appendChild(nextBtn);
   var cta = el('button', 'lc-b-cta', 'Gửi lời chúc');
   cta.type = 'button';
-  sec.appendChild(cta);
+  sec.insertBefore(cta, state);
   closing.parentNode.insertBefore(sec, closing);
 
   function card(w) {
@@ -123,6 +128,18 @@
     var c = rail.querySelector('.lc-b-card');
     return c ? c.getBoundingClientRect().width + 14 : 300;
   };
+  function updatePos() {
+    var idx = Math.min(shown, Math.max(1, Math.round(rail.scrollLeft / step()) + 1));
+    pos.textContent = wishes.length ? (idx + ' / ' + wishes.length) : '';
+    prev.disabled = idx <= 1;
+    next.disabled = idx >= shown;
+  }
+  var scrollQueued = false;
+  rail.addEventListener('scroll', function () {
+    if (scrollQueued) { return; }
+    scrollQueued = true;
+    requestAnimationFrame(function () { scrollQueued = false; updatePos(); });
+  }, { passive: true });
   prev.addEventListener('click', function () { rail.scrollBy({ left: -step(), behavior: 'smooth' }); });
   next.addEventListener('click', function () { rail.scrollBy({ left: step(), behavior: 'smooth' }); });
   cta.addEventListener('click', function () {
@@ -139,10 +156,12 @@
     shown += slice.length;
     nextBtn.hidden = shown >= wishes.length;
     nav.hidden = !wishes.length;
+    updatePos();
   }
   nextBtn.addEventListener('click', renderPage);
   function showLoadError(text) {
     state.textContent = text;
+    pos.textContent = '';
     nav.hidden = true;
     nextBtn.hidden = true;
     var retry = el('button', 'lc-b-retry', 'Thử lại');
@@ -170,6 +189,7 @@
       wishes = Array.isArray(data) ? data : [];
       if (!wishes.length) {
         state.textContent = 'Chưa có lời chúc nào — hãy là người đầu tiên gửi lời chúc.';
+        pos.textContent = '';
         nav.hidden = true;
         nextBtn.hidden = true;
         return;
@@ -243,11 +263,14 @@
       }
     });
     updateCount();
-    fixHeight();
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', fixHeight, { once: true });
+    } else { fixHeight(); }
   }
 
   var thanks = document.getElementById('thanks');
   var nameInput = document.getElementById('guest-name');
+  if (thanks) { thanks.setAttribute('role', 'status'); }
   if (thanks) {
     new MutationObserver(function () {
       if (thanks.hidden || !msg || !msg.value.trim()) { return; }

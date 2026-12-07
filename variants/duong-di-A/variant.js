@@ -42,6 +42,7 @@
   }
 
   var block = el('div', 'dd-a');
+  block.setAttribute('role', 'region');
   block.setAttribute('aria-label', 'Duong di');
   block.appendChild(line('Cổng', 'vào cổng chính mặt đường.'));
   block.appendChild(line('Xe máy', 'gửi trong sân, miễn phí.'));
@@ -77,7 +78,9 @@
     msg.style.minHeight = '96px';
     var fixH = function () { msg.style.height = 'auto'; msg.style.height = Math.max(96, msg.scrollHeight) + 'px'; };
     msg.addEventListener('input', fixH);
-    fixH();
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', fixH, { once: true });
+    } else { fixH(); }
   }
   window.__ddA = { placeholders: PLACEHOLDERS };
 })();

@@ -1,8 +1,9 @@
-// Phong-bi B: phong bi NGANG kieu thu tay — nap ben trai mo sang ben
-// (truot + mo), tam thiep mang QR "rut ra" tu trong phong bi.
+// Phong-bi B: phong bi NGANG kieu thu tay — NAP DOI: nap tren + nap
+// duoi gap nhau o giua, dau sap dat dung diem gap; mo thi hai nap truot
+// ra hai phia. Tam thiep mang QR "rut ra" tu trong phong bi.
 // Ly do hinh dang: ngang nhu thu tay gui buu dien, khac han dang dung
-// cua A; tam thiep rut ra lam QR noi bat hon. Vi tri: ngay sau
-// #xac-nhan, truoc .closing — giong A de so sanh cong bang.
+// cua A (chi 1 nap tren chu V); tam thiep rut ra lam QR noi bat hon.
+// Vi tri: ngay sau #xac-nhan, truoc .closing — giong A de so sanh cong bang.
 (function () {
   'use strict';
   var PLACEHOLDERS = {
@@ -48,7 +49,9 @@
     msg.style.minHeight = '96px';
     var fixH = function () { msg.style.height = 'auto'; msg.style.height = Math.max(96, msg.scrollHeight) + 'px'; };
     msg.addEventListener('input', fixH);
-    fixH();
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', fixH, { once: true });
+    } else { fixH(); }
   }
   if (!HAS_REAL_QR) {
     // G5: không render khối phong bì — kiểm DOM: .pb-b/.pb-b-env absent.
@@ -66,9 +69,10 @@
   btn.setAttribute('aria-controls', 'pb-b-card');
   btn.setAttribute('aria-label', 'Mở phong bì');
   var body = el('div', 'pb-b-body');
-  body.appendChild(el('div', 'pb-b-flap'));
+  body.appendChild(el('div', 'pb-b-flap pb-b-flap-top'));
+  body.appendChild(el('div', 'pb-b-flap pb-b-flap-bottom'));
   body.appendChild(el('div', 'pb-b-seal'));
-  var label = el('p', 'pb-b-label', 'Một lời nhắn nhỏ');
+  var label = el('p', 'pb-b-label', 'Một món quà nhỏ');
   label.appendChild(el('span', 'pb-b-hint', 'Chạm để mở'));
   body.appendChild(label);
   btn.appendChild(body);
@@ -96,13 +100,13 @@
   var num = el('p', 'pb-b-num', PLACEHOLDERS.accountNumber);
   num.setAttribute('data-draft', 'true');
   card.appendChild(num);
-  var copy = el('button', 'pb-b-copy', 'Sao chép số tài khoản');
+  var copy = el('button', 'pb-b-copy', 'Sao chép số');
   copy.type = 'button';
   card.appendChild(copy);
   var copied = el('p', 'pb-b-copied');
   copied.setAttribute('role', 'status');
   card.appendChild(copied);
-  card.appendChild(el('p', 'pb-b-qrnote', 'QR giữ chỗ.'));
+  card.appendChild(el('p', 'pb-b-howto', 'Quét mã, hoặc chép số rồi chuyển khoản.'));
   var close = el('button', 'pb-b-close', 'Đóng lại');
   close.type = 'button';
   card.appendChild(close);
@@ -122,7 +126,14 @@
         requestAnimationFrame(function () { if (open) { sec.classList.add('card-in'); } });
       });
       // Thu gọn ô đỏ trống sau khi mở xong: chỉ giữ thẻ QR + thông tin.
-      setTimeout(function () { if (open) { sec.classList.add('env-hidden'); } }, reduceMotion ? 0 : 650);
+      setTimeout(function () {
+        if (!open) { return; }
+        sec.classList.add('env-hidden');
+        var r = close.getBoundingClientRect();
+        if (r.bottom > window.innerHeight - 8) {
+          window.scrollBy({ top: r.bottom - window.innerHeight + 16, behavior: reduceMotion ? 'auto' : 'smooth' });
+        }
+      }, reduceMotion ? 0 : 650);
       setTimeout(function () { if (open) { close.focus({ preventScroll: true }); } }, reduceMotion ? 0 : 650);
     } else {
       sec.classList.remove('card-in');

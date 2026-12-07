@@ -40,6 +40,7 @@
   }
 
   var block = el('div', 'dd-b');
+  block.setAttribute('role', 'region');
   block.setAttribute('aria-label', 'Duong di');
   var grid = el('div', 'dd-b-grid');
   grid.appendChild(pin('Cổng', 'Vào cổng chính mặt đường.'));
@@ -81,7 +82,9 @@
     msg.style.minHeight = '96px';
     var fixH = function () { msg.style.height = 'auto'; msg.style.height = Math.max(96, msg.scrollHeight) + 'px'; };
     msg.addEventListener('input', fixH);
-    fixH();
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', fixH, { once: true });
+    } else { fixH(); }
   }
   window.__ddB = { placeholders: PLACEHOLDERS };
 })();

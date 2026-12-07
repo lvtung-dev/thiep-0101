@@ -70,14 +70,15 @@
   sec.appendChild(h);
   var note = el('p', 'lc-a-note', 'Lời chúc sẽ hiện sau khi cô dâu chú rể xem qua.');
   sec.appendChild(note);
-  var cta = el('button', 'lc-a-cta', 'Gửi lời chúc');
-  cta.type = 'button';
-  cta.addEventListener('click', function () {
+  function goToForm() {
     var msg0 = document.getElementById('message');
     var rsvp0 = document.getElementById('xac-nhan');
     if (rsvp0) { rsvp0.scrollIntoView({ behavior: 'smooth', block: 'start' }); }
     if (msg0) { setTimeout(function () { msg0.focus({ preventScroll: true }); }, 500); }
-  });
+  }
+  var cta = el('button', 'lc-a-cta', 'Gửi lời chúc');
+  cta.type = 'button';
+  cta.addEventListener('click', goToForm);
   sec.appendChild(cta);
   var state = el('p', 'lc-a-state', 'Đang tải lời chúc…');
   sec.appendChild(state);
@@ -122,7 +123,7 @@
     slice.forEach(function (w) { list.appendChild(renderItem(w)); });
     shown += slice.length;
     nextBtn.hidden = shown >= wishes.length;
-    count.textContent = wishes.length ? ('Đã hiện ' + shown + ' / ' + wishes.length + ' lời chúc') : '';
+    count.textContent = wishes.length ? (shown + ' lời chúc') : '';
   }
   nextBtn.addEventListener('click', renderPage);
 
@@ -228,13 +229,16 @@
       }
     });
     updateCount();
-    fixHeight();
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', fixHeight, { once: true });
+    } else { fixHeight(); }
   }
 
   // Sau khi RSVP gui xong: hien loi cua chinh minh o dau danh sach, kem "Cho duyet".
   var thanks = document.getElementById('thanks');
   var form = document.getElementById('rsvp-form');
   var nameInput = document.getElementById('guest-name');
+  if (thanks) { thanks.setAttribute('role', 'status'); }
   if (thanks && form) {
     new MutationObserver(function () {
       if (thanks.hidden || !msg || !msg.value.trim()) { return; }
