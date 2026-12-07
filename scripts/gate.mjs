@@ -21,6 +21,11 @@
 //       (g2) trạng thái rỗng: skeleton VẮNG MẶT khi câu rỗng hiện;
 //       (g3) .frame đường đi @390 ≤506px;
 //       (g4) viền/cạnh nút mới ≥3:1 trên nền thật (blend alpha, nền gradient lấy stop đầu).
+//   (g5) Vòng 4 — S8(a): khe RSVP→phong bì ≤1,5 viewport ở mặc định VÀ trường hợp
+//       xấu nhất (N=5 + lời dài mở rộng, N=8 mở rộng). Phong bì đã dời lên ngay
+//       sau RSVP nên khe phải là hằng số, không tăng theo số lời.
+//   (g6) Vòng 4 — S11: khe mép dưới khung QR → đầu tên chủ TK ≤24px (đo sau khi mở
+//       phong bì @390). Dòng hướng dẫn QR nay nằm trong khung nên không chen giữa.
 //
 // Font: Chromium trên VM không có internet (proxy chặn CONNECT). Gate phục vụ
 // font thật (Fontsource woff2, chỉ dùng lúc kiểm, KHÔNG commit vào repo) qua
@@ -159,7 +164,7 @@ async function runVariant(browser, port, variant) {
   const dFail = [], eFail = [], envFail = [];
   for (const vp of VIEWPORTS) {
     await page.setViewportSize({ width: vp.w, height: vp.h });
-    await page.waitForTimeout(400);
+    await page.waitForTimeout(750); // vòng 4: transition chiều cao phong bì 0,55s — 400ms đọc nhầm giá trị giữa-transition
     const ov = await page.evaluate(() => ({ sw: document.documentElement.scrollWidth, iw: window.innerWidth }));
     if (ov.sw > ov.iw) dFail.push({ vp: vp.w, ...ov });
     const small = await page.evaluate((s) => {
@@ -269,6 +274,69 @@ async function runVariant(browser, port, variant) {
     res.checks.g_dir_frame = { pass: fh <= 506, frameH: fh, limit: 506 };
   }
 
+  // (g5) S8(a): khe RSVP→phong bì ≤1,5 viewport ở mặc định VÀ trường hợp xấu nhất
+  // (N=5 + lời dài mở rộng, N=8 mở rộng). Đo trên trang chuẩn lc-a + phong bì
+  // của phương án đang kiểm, @390 (viewport 844, trần 1266px).
+  {
+    const pbAb = part === 'pb' ? ab : 'a';
+    const gapParams = new URLSearchParams({ lc: 'a', pb: pbAb, dd: 'a', draft: '0', wishes: 'long' });
+    await page.goto(`http://127.0.0.1:${port}/thu.html?${gapParams}`, { waitUntil: 'load', timeout: 60000 });
+    try { await page.waitForSelector('#env.gone', { timeout: 20000 }); } catch { /* */ }
+    await page.waitForTimeout(1500);
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.waitForTimeout(750);
+    const gapOf = () => page.evaluate(() => {
+      const rsvp = document.querySelector('#xac-nhan');
+      const env = document.querySelector('[data-v2^="pb-"]:not([hidden]) [data-v2-env]');
+      if (!rsvp || !env) return null;
+      return Math.round(env.getBoundingClientRect().top - rsvp.getBoundingClientRect().bottom);
+    });
+    const wishCount = () => page.evaluate(() => document.querySelectorAll('[data-v2="lc-a"]:not([hidden]) .v2-wish').length);
+    const isExpanded = () => page.evaluate(() => !!document.querySelector('[data-v2="lc-a"]:not([hidden]) .v2-wish.expanded'));
+    const expandLong = () => page.evaluate(() => {
+      const btn = document.querySelector('[data-v2="lc-a"]:not([hidden]) .v2-wish .v2-expand');
+      if (btn && btn.textContent.trim() === 'Xem đầy đủ') { btn.click(); return true; }
+      return false;
+    });
+    const clickMore = () => page.evaluate(() => {
+      const more = document.querySelector('[data-v2="lc-a"]:not([hidden]) [data-v2-more]');
+      if (more && !more.hidden) { more.click(); return true; }
+      return false;
+    });
+    try {
+      await page.waitForFunction(() => document.querySelectorAll('[data-v2="lc-a"]:not([hidden]) .v2-wish').length > 0, { timeout: 5000 });
+    } catch { /* lời chưa render: các số đo sẽ là null và kiểm trượt */ }
+    const gapDefault = await gapOf();
+    // N=5 + lời dài mở rộng (phương pháp chấm vòng 3): mở rộng lời dài,
+    // "Xem thêm" 1 lần (6 lời), xóa <li> cuối trong DOM còn đúng 5 lời, mở rộng lại.
+    await expandLong();
+    await page.waitForTimeout(300);
+    await clickMore();
+    await page.waitForTimeout(300);
+    await page.evaluate(() => {
+      const items = document.querySelectorAll('[data-v2="lc-a"]:not([hidden]) .v2-wish');
+      if (items.length > 5) items[items.length - 1].remove();
+    });
+    await expandLong();
+    await page.waitForTimeout(300);
+    const gapN5 = await gapOf();
+    const countN5 = await wishCount();
+    const expN5 = await isExpanded();
+    // N=8 mở rộng: "Xem thêm" lần nữa (render lại đủ 8 lời), mở rộng lại lời dài.
+    await clickMore();
+    await page.waitForTimeout(300);
+    await expandLong();
+    await page.waitForTimeout(300);
+    const gapN8 = await gapOf();
+    const countN8 = await wishCount();
+    const expN8 = await isExpanded();
+    const limit = Math.floor(844 * 1.5);
+    res.checks.g_rsvp_env_gap = {
+      pass: [gapDefault, gapN5, gapN8].every((g) => g !== null && g <= limit) && countN5 === 5 && countN8 === 8 && expN5 && expN8,
+      limit, gapDefault, gapN5, countN5, expandedN5: expN5, gapN8, countN8, expandedN8: expN8,
+    };
+  }
+
   // (f) jsQR — chỉ phong bì
   if (part === 'pb') {
     const qr = { w360: null, w390: null };
@@ -315,6 +383,35 @@ async function runVariant(browser, port, variant) {
       return (qcs.display === 'none' || qcs.visibility === 'hidden' || q.offsetParent === null) ? 'qr-hidden' : 'VISIBLE';
     }, scope);
     res.checks.f_draft = { pass: draftQr === 'section-hidden', state: draftQr };
+  }
+
+  // (g6) S11: khe mép dưới khung QR → đầu tên chủ TK ≤24px (đo sau khi mở phong bì
+  // @390, trên trang chuẩn lc-a + phong bì của phương án đang kiểm).
+  {
+    const pbAb = part === 'pb' ? ab : 'a';
+    const qrParams = new URLSearchParams({ lc: 'a', pb: pbAb, dd: 'a', draft: '0', wishes: '3' });
+    await page.goto(`http://127.0.0.1:${port}/thu.html?${qrParams}`, { waitUntil: 'load', timeout: 60000 });
+    try { await page.waitForSelector('#env.gone', { timeout: 20000 }); } catch { /* */ }
+    await page.waitForTimeout(1500);
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.waitForTimeout(750);
+    const scopeQr = `[data-v2="pb-${pbAb}"]`;
+    const btn = page.locator(`${scopeQr} [data-v2-open]`).first();
+    for (let attempt = 0; attempt < 2; attempt++) {
+      try { await btn.click({ timeout: 5000 }); } catch { /* đã mở: con dấu ẩn khỏi tab/click */ }
+      try {
+        await page.waitForFunction((s) => document.querySelector(s).classList.contains('open'), `${scopeQr} [data-v2-env]`, { timeout: 1500 });
+        break;
+      } catch { /* chưa mở: thử lại */ }
+    }
+    await page.waitForTimeout(1200);
+    const qrGap = await page.evaluate((s) => {
+      const qr = document.querySelector(s + ' [data-v2-qr]');
+      const holder = document.querySelector(s + ' [data-v2-ph="holder"]');
+      if (!qr || !holder) return null;
+      return Math.round(holder.getBoundingClientRect().top - qr.getBoundingClientRect().bottom);
+    }, scopeQr);
+    res.checks.g_qr_holder_gap = { pass: qrGap !== null && qrGap <= 24, gap: qrGap, limit: 24 };
   }
   await ctx.close();
   return res;
