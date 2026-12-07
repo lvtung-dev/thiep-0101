@@ -1120,7 +1120,8 @@ body.v6-paused .v6-count .pg { animation-play-state: paused; }
 <style id="v2">
 /* Bước 3 v2 — chỉ thêm mới. Mọi class mới tiền tố v2-, mọi màu qua var(--…). */
 [data-v2]{font-family:var(--serif);color:var(--ink);}
-[data-v2] .frame{border-radius:3px;}
+/* Vong sua hep (2): khung la vang mot dai nhu Lich trinh/Xac nhan — nen vien kim (thay cho gradient mo), bo vien doi (hairline inset cua .frame goc). Giu border 1.5px cua .frame goc: tang len 2px lam QR svg tut 240->238px (S10). */
+[data-v2] .frame{border-radius:3px;background:linear-gradient(#faf5ec,#f5eee1) padding-box,url(img/kim.jpg) 0 0/160px auto border-box;box-shadow:0 34px 60px -26px rgba(30,2,8,.9),0 4px 10px rgba(30,2,8,.45);}
 [data-v2] h2{margin-top:16px;}
 [data-v2] h2 em{color:var(--wine) !important;}
 [data-v2] .kicker{color:var(--gold-ink);}
@@ -1150,10 +1151,10 @@ body.v6-paused .v6-count .pg { animation-play-state: paused; }
 /* phong bì: đóng cao min(330px,44vh) — ≤45% viewport ở cả 5 khổ (375×667: 293px), mở cao 620px để thẻ QR trồi hẳn lên */
 [data-v2] .v2-env{position:relative;width:min(100%,340px);height:min(330px,44vh);margin:28px auto 0;overflow:hidden;perspective:900px;transition:height .55s var(--soft);}
 [data-v2] .v2-env.open{height:620px;}
-[data-v2] .v2-env-back{position:absolute;left:0;right:0;bottom:0;height:190px;border:1px solid var(--gold-2);border-radius:2px;background-color:var(--wine-2);background-image:linear-gradient(rgba(110,20,35,.55),rgba(110,20,35,.55)),url(img/kim.jpg);background-size:auto,200px auto;}
-[data-v2] .v2-env-front{position:absolute;left:1px;right:1px;bottom:1px;height:189px;z-index:2;clip-path:polygon(0 0,50% 46%,100% 0,100% 100%,0 100%);background-color:var(--wine-2);background-image:linear-gradient(rgba(110,20,35,.55),rgba(110,20,35,.55)),url(img/kim.jpg);background-size:auto,200px auto;}
-[data-v2] .v2-env-flap{position:absolute;left:1px;right:1px;bottom:190px;height:90px;z-index:3;clip-path:polygon(0 0,100% 0,50% 100%);background-color:var(--wine);background-image:linear-gradient(rgba(110,20,35,.45),rgba(110,20,35,.45)),url(img/kim.jpg);background-size:auto,200px auto;transform-origin:top;transition:transform .55s var(--soft),z-index 0s 0s;}
-[data-v2] .v2-env.open .v2-env-flap{transform:rotateX(180deg);z-index:0;transition:transform .55s var(--soft),z-index 0s .3s;}
+[data-v2] .v2-env-back{position:absolute;left:0;right:0;bottom:0;height:190px;border:1px solid var(--gold-2);border-radius:2px;background:linear-gradient(180deg,var(--wine-2),var(--wine));}
+[data-v2] .v2-env-front{position:absolute;left:1px;right:1px;bottom:1px;height:189px;z-index:2;clip-path:polygon(0 0,50% 46%,100% 0,100% 100%,0 100%);background:linear-gradient(180deg,var(--wine-2),var(--wine));filter:drop-shadow(0 -1px 0 var(--gold-2));}
+[data-v2] .v2-env-flap{position:absolute;left:1px;right:1px;bottom:190px;height:90px;z-index:3;clip-path:polygon(0 0,100% 0,50% 100%);background:linear-gradient(180deg,var(--wine),var(--wine-2));filter:drop-shadow(0 1px 0 var(--gold-2));transform-origin:top;transition:transform .55s var(--soft),opacity .45s var(--soft),visibility 0s 0s,z-index 0s 0s;}
+[data-v2] .v2-env.open .v2-env-flap{transform:rotateX(180deg);z-index:0;opacity:0;visibility:hidden;transition:transform .55s var(--soft),opacity .45s var(--soft),visibility 0s .45s,z-index 0s .3s;}
 [data-v2] .v2-env-card{position:absolute;left:12px;right:12px;bottom:12px;height:442px;z-index:1;padding:10px 18px 4px;border:1px solid var(--hair);border-radius:2px;background:var(--card);color:var(--ink);text-align:center;visibility:hidden;transform:translateY(140px);transition:transform .55s var(--soft),visibility 0s .55s;}
 [data-v2] .v2-env.open .v2-env-card{visibility:visible;transform:translateY(-158px);transition:transform .55s var(--soft),visibility 0s 0s;}
 [data-v2] .v2-seal{position:absolute;left:50%;bottom:158px;z-index:4;width:64px;height:64px;padding:0;margin:0;transform:translateX(-50%);border-radius:50%;border:1px solid var(--gold-2);background:var(--wine);color:var(--gold-3);font-size:26px;cursor:pointer;box-shadow:inset 0 0 0 3px var(--wine),inset 0 0 0 4px var(--gold-2);transition:opacity .4s var(--soft),transform .4s var(--soft),visibility 0s .4s;}
@@ -1175,15 +1176,15 @@ body.v6-paused .v6-count .pg { animation-play-state: paused; }
 [data-v2] .v2-copied{margin:0;font:italic 500 var(--fs-sm)/1.4 var(--serif);color:var(--wine);visibility:hidden;}
 [data-v2] .v2-close{margin-top:20px;}
 /* phong bì ngà trong khung (PB-B) → đỏ rượu/vàng đậm để đọc được hình phong bì trên nền ngà */
-[data-v2="pb-b"] .v2-env-back,[data-v2="pb-b"] .v2-env-front{background-color:var(--wine-2);background-image:linear-gradient(rgba(110,20,35,.35),rgba(110,20,35,.35)),url(img/kim.jpg);background-size:auto,200px auto;}
-[data-v2="pb-b"] .v2-env-flap{background-color:var(--wine);background-image:linear-gradient(rgba(110,20,35,.3),rgba(110,20,35,.3)),url(img/kim.jpg);background-size:auto,200px auto;}
+[data-v2="pb-b"] .v2-env-back,[data-v2="pb-b"] .v2-env-front{background:var(--card);}
+[data-v2="pb-b"] .v2-env-flap{background:var(--card);}
 /* PB-A nay cũng trong .frame (DESIGN luật 4): lead + nút đóng dùng màu trên ngà, không còn vàng nhạt trên nhung */
 [data-v2="pb-a"] .frame .v2-lead{color:var(--muted);}
 [data-v2="pb-a"] .frame .v2-more{color:var(--wine);}
 /* Khung phong bì không có huy hiệu trên mép nên padding-top 64px là thừa: 40px cho gọn, cũng bớt khe hở S8(a) */
 [data-v2="pb-a"] .frame,[data-v2="pb-b"] .frame{padding-top:40px;}
 /* đường đi — thu padding khung để .frame ≤506px @390 (DD-A 523→483, DD-B 530→490) */
-[data-v2="dd-a"] .frame,[data-v2="dd-b"] .frame{padding-top:40px;padding-bottom:24px;}
+[data-v2="dd-a"] .frame,[data-v2="dd-b"] .frame{padding-top:40px;padding-bottom:24px;padding-left:28px;}
 /* dòng báo trung lập khi draft bật (ngoài mục phong bì): không nhắc mừng cưới/quà/tiền */
 .v2-draft-note{margin:36px auto 8px;padding:0 28px;text-align:center;font:italic 500 var(--fs-md)/1.5 var(--serif);color:var(--gold-3);}
 /* đường đi — bảng hàng (DD-A) */
@@ -1196,7 +1197,8 @@ body.v6-paused .v6-count .pg { animation-play-state: paused; }
 [data-v2] .v2-dir{margin-top:26px;width:100%;}
 /* đường đi — các bước (DD-B): nhãn + giá trị chung 1 dòng */
 [data-v2] .v2-steps{list-style:none;margin:26px 0 0;padding:0;text-align:left;}
-[data-v2] .v2-step{display:flex;align-items:baseline;gap:8px;padding:14px 0;border-top:1px solid var(--hair);}
+/* Vòng sửa hẹp (3): gap 8→4px để giá trị đường đi đủ chỗ 1 dòng sau khi padding-left 28px (DD-B cần thêm ~13px). */
+[data-v2] .v2-step{display:flex;align-items:baseline;gap:4px;padding:14px 0;border-top:1px solid var(--hair);}
 [data-v2] .v2-step:first-child{border-top:0;}
 [data-v2] .v2-step-n{flex:none;font:500 24px/1.2 var(--serif);color:var(--wine);}
 [data-v2] .v2-step-l{flex:none;font:600 var(--fs-xs)/1.4 var(--caps);letter-spacing:.14em;text-transform:uppercase;color:var(--gold-ink);white-space:nowrap;}
