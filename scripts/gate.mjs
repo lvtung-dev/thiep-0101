@@ -178,8 +178,20 @@ async function runVariant(browser, port, variant) {
       await page.setViewportSize({ width: w, height: 844 });
       await page.waitForTimeout(400);
       const btn = page.locator(`${scope} [data-v2-open]`).first();
-      if (await btn.count()) { try { await btn.click({ timeout: 5000 }); } catch { /* đã mở */ } }
+      // chờ phong bì thực sự mở (click có thể trượt khi .reveal đang chạy); thử lại 1 lần
+      for (let attempt = 0; attempt < 2; attempt++) {
+        try { await btn.click({ timeout: 5000 }); } catch { /* đã mở: con dấu ẩn khỏi tab/click */ }
+        try {
+          await page.waitForFunction((s) => document.querySelector(s).classList.contains('open'), `${scope} [data-v2-env]`, { timeout: 1500 });
+          break;
+        } catch { /* chưa mở: thử lại */ }
+      }
       await page.waitForTimeout(1200);
+      await page.evaluate((s) => {
+        const q = document.querySelector(s + ' [data-v2-qr]');
+        if (q) { q.scrollIntoView({ block: 'center', behavior: 'instant' }); }
+      }, scope);
+      await page.waitForTimeout(300);
       const shot = await page.screenshot({ type: 'png' });
       const png = PNG.sync.read(shot);
       const code = jsQR(new Uint8ClampedArray(png.data), png.width, png.height);
@@ -192,15 +204,19 @@ async function runVariant(browser, port, variant) {
     await page.goto(`http://127.0.0.1:${port}/thu.html?${draftParams}`, { waitUntil: 'load', timeout: 60000 });
     try { await page.waitForSelector('#env.gone', { timeout: 20000 }); } catch { /* */ }
     await page.waitForTimeout(1200);
+    // G5: ở draft thì CẢ MỤC phong bì phải vắng khỏi DOM/hiển thị, không chỉ QR vắng.
     const draftQr = await page.evaluate((s) => {
       const root = document.querySelector(s);
       if (!root) return 'no-section';
+      if (root.hidden || root.offsetParent === null) return 'section-hidden';
+      const cs = getComputedStyle(root);
+      if (cs.display === 'none' || cs.visibility === 'hidden') return 'section-hidden';
       const q = root.querySelector('[data-v2-qr]');
-      if (!q) return 'absent';
-      const cs = getComputedStyle(q);
-      return (cs.display === 'none' || cs.visibility === 'hidden' || q.offsetParent === null) ? 'hidden' : 'VISIBLE';
+      if (!q) return 'qr-absent';
+      const qcs = getComputedStyle(q);
+      return (qcs.display === 'none' || qcs.visibility === 'hidden' || q.offsetParent === null) ? 'qr-hidden' : 'VISIBLE';
     }, scope);
-    res.checks.f_draft = { pass: draftQr === 'absent' || draftQr === 'hidden', state: draftQr };
+    res.checks.f_draft = { pass: draftQr === 'section-hidden', state: draftQr };
   }
   await ctx.close();
   return res;
