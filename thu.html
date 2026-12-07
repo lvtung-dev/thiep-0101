@@ -224,18 +224,18 @@ body.sealed .hero-text, body.sealed .hero-top { opacity: 0; }
 .hero { position: relative; min-height: 100vh; min-height: calc(100svh - 16px); display: grid; align-items: end; overflow: hidden; color: var(--on-photo); isolation: isolate; margin: 16px 16px 8px; border: 1px solid var(--hair); border-radius: 6px; box-shadow: var(--shadow-card); }
 .hero-photo { position: absolute; inset: -2% 0 0; background: url(img/hero.jpg) center 22% / cover; transform: translate3d(0, var(--py, 0), 0) scale(1.02); will-change: transform; z-index: -2; }
 .revealed .hero-photo { animation: settle 2.4s var(--enter) both; }
-@keyframes settle { from { transform: scale(1.14); filter: brightness(1.7) saturate(.7); } }
+@keyframes settle { from { transform: scale(1.14); filter: brightness(1.4) saturate(.7); } }
 .hero::before { content: ""; position: absolute; inset: 0; z-index: -1; background: linear-gradient(180deg, rgba(6, 18, 12, .28) 0%, rgba(6, 18, 12, 0) 26%, rgba(6, 18, 12, 0) 42%, rgba(6, 18, 12, .62) 66%, rgba(6, 18, 12, .78) calc(100% - 140px), rgba(6, 18, 12, .25) calc(100% - 60px), rgba(6, 18, 12, 0) 100%); }
 .hero-glint { position: absolute; inset: 0; z-index: -1; pointer-events: none; opacity: 0; background: radial-gradient(60% 34% at 50% 66%, rgba(255, 236, 190, .55), rgba(255, 236, 190, 0) 70%); }
 .revealed .hero-glint { animation: glint 2s .5s var(--soft) both; }
-@keyframes glint { 0% { opacity: 0; } 30% { opacity: 1; } 100% { opacity: .15; } }
+@keyframes glint { 0% { opacity: 0; } 30% { opacity: .6; } 100% { opacity: .15; } }
 .hero-sparks { position: absolute; left: 50%; top: 62%; width: 0; height: 0; pointer-events: none; }
 .hero-sparks i { position: absolute; width: calc(var(--s) * 1.6); height: calc(var(--s) * 1.6); border-radius: 50%; background: radial-gradient(circle, #fffdf3, #f3d58e 50%, rgba(232, 196, 124, 0) 72%); box-shadow: 0 0 10px 2px rgba(255, 226, 150, .55); opacity: 0; }
 .revealed .hero-sparks i { animation: spark 1.4s var(--d) cubic-bezier(.15, .7, .3, 1) forwards; }
 .hero-top { position: absolute; top: calc(28px + env(safe-area-inset-top)); left: 0; right: 0; text-align: center; }
 .hero-top .kicker { color: var(--on-photo); text-shadow: 0 1px 2px rgba(0, 0, 0, .8), 0 0 16px rgba(0, 0, 0, .6); }
 .hero-text { padding: 0 20px calc(96px + env(safe-area-inset-bottom)); text-align: center; width: 100%; }
-.hero h1 { font: 400 var(--fs-h1)/.92 var(--script); letter-spacing: .005em; filter: drop-shadow(0 2px 3px rgba(0, 0, 0, .45)) drop-shadow(0 6px 24px rgba(0, 0, 0, .35)); }
+.hero h1 { font: 400 var(--fs-h1)/.92 var(--script); letter-spacing: .005em; filter: drop-shadow(0 2px 4px rgba(0, 0, 0, .65)) drop-shadow(0 8px 28px rgba(0, 0, 0, .5)); }
 .hero h1.foil, .closing .foil { background: var(--gold-3) url(img/kim.jpg) 0 0 / 240px auto; -webkit-background-clip: text; background-clip: text; color: transparent; }
 .hero h1 .amp { display: block; margin: .04em 0 .02em; font: italic 500 var(--fs-xl)/1.2 var(--serif); }
 .hero-date { margin-top: 24px; display: inline-flex; align-items: center; gap: 16px; font: 500 var(--fs-lg)/1 var(--serif); letter-spacing: .2em; margin-right: -.2em; }
@@ -262,7 +262,8 @@ section.sheet { padding-block: 32px; text-align: center; }
 .invite-to { margin-top: 24px; font: italic 500 var(--fs-xl)/1.35 var(--serif); text-wrap: balance; }
 .invite-to .guest { font: 400 var(--fs-h2)/1.1 var(--script); font-style: normal; color: var(--wine); display: block; margin: 8px 0 0; }
 .couple { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-top: 48px; }
-.person img { width: 100%; height: auto; aspect-ratio: 3 / 4.2; object-fit: cover; object-position: 50% 28%; border-radius: 999px 999px 6px 6px; box-shadow: 0 0 0 1px var(--hair), 0 0 0 6px var(--card), 0 0 0 7px rgba(150, 112, 58, .22); }
+.person .photo { aspect-ratio: 3 / 4.2; overflow: hidden; border-radius: 999px 999px 6px 6px; box-shadow: 0 0 0 1px var(--hair), 0 0 0 6px var(--card), 0 0 0 7px rgba(150, 112, 58, .22); }
+.person .photo img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: 50% 28%; }
 .person .kicker { margin-top: 20px; }
 .person h3 { margin-top: 8px; font: 600 var(--fs-md)/1.25 var(--serif); text-wrap: balance; }
 .person .family { margin-top: 12px; font: italic 500 var(--fs-md)/1.6 var(--serif); color: var(--ink); }
@@ -431,7 +432,7 @@ body::after { content: ""; position: fixed; inset: 0; z-index: 0; pointer-events
   radial-gradient(90% 34% at 50% 0%, rgba(220, 240, 220, .07), rgba(220, 240, 220, 0) 70%),
   radial-gradient(130% 90% at 50% 30%, rgba(3, 18, 12, 0) 55%, rgba(3, 18, 12, .30) 100%); }
 
-.hero::before { background: linear-gradient(180deg, rgba(6, 18, 12, .45) 0%, rgba(6, 18, 12, .28) 12%, rgba(6, 18, 12, 0) 26%, rgba(6, 18, 12, 0) 34%, rgba(6, 18, 12, .15) 46%, rgba(6, 18, 12, .68) 58%, rgba(6, 18, 12, .42) 72%, rgba(6, 18, 12, 0) 86%); }
+.hero::before { background: linear-gradient(180deg, rgba(6, 18, 12, .45) 0%, rgba(6, 18, 12, .28) 12%, rgba(6, 18, 12, 0) 26%, rgba(6, 18, 12, 0) 34%, rgba(6, 18, 12, .15) 46%, rgba(6, 18, 12, .76) 58%, rgba(6, 18, 12, .55) 72%, rgba(6, 18, 12, 0) 86%); }
 
 .date-sec { background: none; }
 .date-sec h2, .attire h2, .album h2 { color: var(--on-photo); }
@@ -496,7 +497,7 @@ body::after { content: ""; position: fixed; inset: 0; z-index: 0; pointer-events
 .op .vhint::before { content: ""; display: block; width: 9px; height: 9px; margin: 0 auto 16px; background: url(img/kim.jpg) 0 0 / 120px auto; transform: rotate(45deg); }
 
 /* (d) gold-pressed scrollwork on section headings (hidden inside scalloped cards, per B) */
-section.sheet h2::before, .venue h2::before { width: 128px; height: 38px; margin: 0 auto 16px; background: linear-gradient(rgba(255, 244, 200, .25), rgba(255, 244, 200, .25)), url(img/kim-dark.jpg) 0 0 / 180px auto; -webkit-mask: url(svg/hoa-van-b-1.svg) center / contain no-repeat; mask: url(svg/hoa-van-b-1.svg) center / contain no-repeat; }
+section.sheet h2::before, .venue h2::before { width: 128px; height: 38px; margin: 0 auto 16px; background: linear-gradient(rgba(255, 244, 200, .10), rgba(255, 244, 200, .10)), url(img/kim-dark.jpg) 0 0 / 180px auto; -webkit-mask: url(svg/hoa-van-b-1.svg) center / contain no-repeat; mask: url(svg/hoa-van-b-1.svg) center / contain no-repeat; }
 section.sheet .story-card h2::before, section.sheet.rsvp .frame h2::before { display: none; }
 
 /* (b) double gold ring on program icons + laurel corners on the program frame */
@@ -576,8 +577,9 @@ section.sheet.invite .frame, section.sheet.story .story-card, section.sheet.date
 
 /* O mau 2x2, mep toi 1px (khong vien kep) */
 .swatches { display: grid; grid-template-columns: repeat(2, 132px); justify-content: center; gap: 20px 32px; }
-/* Y-rieng: mep 3px day noi dung vao 3px so voi X, dich luoi swatch phai 3px de le trai khop (G4#10) */
-.swatches { transform: translateX(3px); }
+/* Y-rieng: mep 3px day noi dung vao 3px so voi X, dich luoi swatch phai 3px de le trai khop (G4#10).
+   Dung left thay translateX: animation rise cua .reveal.in giu transform:none nen translateX chet. */
+.swatches { position: relative; left: 3px; }
 .swatches li::before { width: 52px; height: 52px; box-shadow: 0 0 0 1px rgba(3, 18, 12, .55), 0 6px 10px -6px rgba(3, 18, 12, .55); }
 .swatches li:nth-child(1)::before { background: url(img/nhung-tron-xanh.jpg) center / 160px auto, #0e4d3a; }
 .swatches li:nth-child(2)::before { background: url(img/cotton.jpg) center / 200px auto, #f3f0e4; background-blend-mode: soft-light; }
@@ -614,6 +616,7 @@ section.sheet .story-card h2::before, section.sheet.rsvp .frame h2::before { dis
 
 /* Cap dau-re: tach object-position cho dinh dau thang hang */
 .person:first-child img { object-position: 50% 100%; }
+.person:first-child .photo img { transform: scale(1.28); transform-origin: 50% 40%; }
 .person:last-child img { object-position: 50% 0%; }
 
 /* ---------- v7 Y: mep ma vang thang day 3px (1 cong thuc cho 6 the) ---------- */
@@ -621,7 +624,7 @@ section.sheet .story-card h2::before, section.sheet.rsvp .frame h2::before { dis
   position: relative;
   -webkit-mask-box-image: none; mask-border: none; mask-box-image: none;
   border: 3px solid transparent; border-radius: 2px;
-  background: linear-gradient(#faf5ec, #f5eee1) padding-box, linear-gradient(rgba(70, 50, 20, .24), rgba(70, 50, 20, .24)) border-box, url(img/kim.jpg) 0 0 / 160px auto border-box;
+  background: linear-gradient(#faf5ec, #f5eee1) padding-box, linear-gradient(rgba(70, 50, 20, .32), rgba(70, 50, 20, .32)) border-box, url(img/kim.jpg) 0 0 / 160px auto border-box;
   background-blend-mode: normal, normal, normal;
   box-shadow: none; filter: none;
 }
@@ -643,10 +646,12 @@ section.sheet .story-card h2::before, section.sheet.rsvp .frame h2::before { dis
 /* ---------- v3: chip vang, flourish bien the, RSVP note, em RSVP ---------- */
 .hero .kicker, .venue .kicker { background: rgba(241, 220, 164, .94); color: #0e4d3a; text-shadow: none; }
 section.sheet.program h2::before, section.sheet.attire h2::before { -webkit-mask-image: url(svg/hoa-van-b-2.svg); mask-image: url(svg/hoa-van-b-2.svg); }
+/* Hoa van tren nen toi giu overlay .25 nhu v3: overlay .10 lam loang album tut 0,117 -> 0,082 (K1); tren nga .10 moi du loang */
+section.sheet.album h2::before { background: linear-gradient(rgba(255, 244, 200, .25), rgba(255, 244, 200, .25)), url(img/kim-dark.jpg) 0 0 / 180px auto; }
 /* (c) note rong duoi nut Gui: min-height 0 (giu grid gap 20px de tho du ~52px) */
 #form-note-net:empty { min-height: 0; }
 /* (d) em "tham du" (RSVP): phu toi them 16% — near 0.56, cr 4.2 < 4.5 o vong 2 */
-#rsvp-title em.foil { background: linear-gradient(rgba(70, 48, 15, .16), rgba(70, 48, 15, .16)), url(img/kim-dark.jpg) 0 0 / 120px auto; -webkit-background-clip: text; background-clip: text; }
+#rsvp-title em.foil { background: linear-gradient(rgba(70, 48, 15, .12), rgba(70, 48, 15, .12)), url(img/kim-dark.jpg) 0 0 / 120px auto; -webkit-background-clip: text; background-clip: text; }
 </style>
 </head>
 <body class="sealed">
@@ -851,13 +856,13 @@ section.sheet.program h2::before, section.sheet.attire h2::before { -webkit-mask
         <span class="rule" aria-hidden="true"></span>
         <div class="couple">
           <div class="person">
-            <img src="img/groom.jpg" alt="Chú rể Dương Ngọc Châu" width="1000" height="1504" loading="lazy">
+            <div class="photo"><img src="img/groom.jpg" alt="Chú rể Dương Ngọc Châu" width="1000" height="1504" loading="lazy"></div>
             <p class="kicker">Chú rể</p>
             <h3>Dương&nbsp;Ngọc&nbsp;Châu</h3>
             <p class="family"><span>Ông Dương Công Lịch</span><span>Bà Trịnh Thị Lẫm</span></p>
           </div>
           <div class="person">
-            <img src="img/bride.jpg" alt="Cô dâu Huỳnh Nguyễn Thanh Trúc" width="1000" height="1504" loading="lazy">
+            <div class="photo"><img src="img/bride.jpg" alt="Cô dâu Huỳnh Nguyễn Thanh Trúc" width="1000" height="1504" loading="lazy"></div>
             <p class="kicker">Cô dâu</p>
             <h3>Huỳnh Nguyễn Thanh Trúc</h3>
             <p class="family"><span>Bà Nguyễn Thị Kim Lan</span></p>

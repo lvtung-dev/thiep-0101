@@ -53,7 +53,7 @@ function defs(root, V, side) {
     <stop offset="0" stop-color="#fffaf0" stop-opacity="0"/><stop offset=".2" stop-color="#fffaf0" stop-opacity="${V.bodyTop * 1.6}"/><stop offset="1" stop-color="#fffaf0" stop-opacity="${V.bodyBot}"/>
   </linearGradient>
   <linearGradient id="vs${side}" x1="0" y1="0" x2="0" y2="1">
-    <stop offset="0" stop-color="#03120c" stop-opacity=".18"/><stop offset="1" stop-color="#03120c" stop-opacity="0"/>
+    <stop offset="0" stop-color="#03120c" stop-opacity=".26"/><stop offset="1" stop-color="#03120c" stop-opacity="0"/>
   </linearGradient>
   <linearGradient id="vmg${side}" x1="0" y1="0" x2="0" y2="1">
     <stop offset="0" stop-color="#fff" stop-opacity=".3"/><stop offset=".12" stop-color="#fff"/><stop offset=".5" stop-color="#fff" stop-opacity=".9"/><stop offset=".62" stop-color="#fff" stop-opacity=".5"/><stop offset="1" stop-color="#fff" stop-opacity=".2"/>
@@ -93,8 +93,11 @@ function pearl(root, side, r) {
 }
 
 function build(root, V, side) {
-  const tailGrad = defs(root, V, side);
-  const shadow = el('path', { fill: `url(#vs${side})`, transform: 'translate(5 9)' }, root);
+  const shadowG = el('g', {}, root);
+  const bodyG = el('g', {}, root);
+  const tailGrad = defs(bodyG, V, side);
+  const shadow = el('path', { fill: `url(#vs${side})`, transform: 'translate(5 9)' }, shadowG);
+  root = bodyG;
   const warm = el('path', { fill: '#d9c6a2', 'fill-opacity': .09 }, root);
   const body = el('path', { id: `vbody${side}`, fill: `url(#vb${side})` }, root);
   const tails = V.tails.map((_, j) => ({ warm: el('path', { fill: '#d9c6a2', 'fill-opacity': .07 }, root), fill: el('path', { id: `vtail${side}${j}`, fill: `url(#vtl${side})` }, root) }));
@@ -119,7 +122,7 @@ function build(root, V, side) {
 
   const lobes = Array.from({ length: 6 }, (_, i) => softFold(root, 400 + i * 2 + side, .3));
   const knot = { thread: el('path', { fill: 'none', stroke: '#d6b878', 'stroke-opacity': .85, 'stroke-width': .4 }, root), drops: [1.3, 1.1].map(r => pearl(root, side, r)), pearls: [2.2, 1.5, 1.1].map(r => pearl(root, side, r)) };
-  return { tailGrad, warm, body, shadow, tails, tier, folds, tierFolds, edges, glints, lobes, knot };
+  return { tailGrad, warm, body, shadow, bodyG, tails, tier, folds, tierFolds, edges, glints, lobes, knot };
 }
 
 function draw(P, V, s) {
@@ -234,7 +237,8 @@ function mountCornerVeils({ revealClass = 'revealed' } = {}) {
     groups[0].setAttribute('transform', `translate(-4 ${f(drop)}) scale(${k.toFixed(3)})`);
     groups[1].setAttribute('transform', `translate(${width + 4} ${f(drop)}) scale(${(-k).toFixed(3)} ${k.toFixed(3)})`);
     const open = Math.min(1, Math.max(0, (compact - COMPACT) / (1 - COMPACT)));
-    svg.style.opacity = f(e * lerp(.8, 1, open) * fade * 100) / 100;
+    svg.style.opacity = f(e * lerp(.8, 1, open) * 100) / 100;
+    parts.forEach((P) => P.bodyG.setAttribute('opacity', f(fade * 100) / 100));
     midStops.forEach(m => m.setAttribute('stop-opacity', f(lerp(.22, 1, open) * 100) / 100));
   }
 
