@@ -16,6 +16,12 @@
 //   (f) jsQR quét được QR sau khi mở phong bì ở 360 và 390 (chuỗi PLACEHOLDER-QR);
 //       ở chế độ draft (?draft=1) QR phải vắng khỏi DOM.
 //
+//   (g) Vòng 3 — bắt các lỗi vòng 2 đã lọt (gate PASS mà rubric TRƯỢT):
+//       (g1) phong bì đóng ≤45% viewport ở cả 5 khổ (kể cả 375×667);
+//       (g2) trạng thái rỗng: skeleton VẮNG MẶT khi câu rỗng hiện;
+//       (g3) .frame đường đi @390 ≤506px;
+//       (g4) viền/cạnh nút mới ≥3:1 trên nền thật (blend alpha, nền gradient lấy stop đầu).
+//
 // Font: Chromium trên VM không có internet (proxy chặn CONNECT). Gate phục vụ
 // font thật (Fontsource woff2, chỉ dùng lúc kiểm, KHÔNG commit vào repo) qua
 // route interception: mọi request fonts.googleapis.com/css2 được trả CSS
@@ -149,8 +155,8 @@ async function runVariant(browser, port, variant) {
   }, scope);
   res.checks.c_sans_radius = { pass: c.length === 0, violations: c };
 
-  // (d)+(e) mọi khổ
-  const dFail = [], eFail = [];
+  // (d)+(e) mọi khổ + (g1) phong bì đóng ≤45% ở cả 5 khổ
+  const dFail = [], eFail = [], envFail = [];
   for (const vp of VIEWPORTS) {
     await page.setViewportSize({ width: vp.w, height: vp.h });
     await page.waitForTimeout(400);
@@ -167,9 +173,101 @@ async function runVariant(browser, port, variant) {
       return out.slice(0, 10);
     }, scope);
     if (small.length) eFail.push({ vp: vp.w, small });
+    const envH = await page.evaluate(() => {
+      const env = document.querySelector('[data-v2^="pb-"]:not([hidden]) [data-v2-env]');
+      if (!env) return null;
+      return Math.round(env.getBoundingClientRect().height);
+    });
+    if (envH !== null) {
+      const limit = Math.floor(vp.h * 0.45);
+      if (envH > limit) envFail.push({ vp: `${vp.w}x${vp.h}`, h: envH, limit });
+    }
   }
   res.checks.d_overflow = { pass: dFail.length === 0, fail: dFail };
   res.checks.e_touch = { pass: eFail.length === 0, fail: eFail };
+  res.checks.g_env_closed_5vp = { pass: envFail.length === 0, fail: envFail };
+
+  // (g4) tương phản viền/cạnh nút mới ≥3:1 trên nền thật (blend alpha; nền gradient lấy stop đầu).
+  // Nút nền đặc (solid): đo mặt nút với nền xung quanh; nút chữ trong suốt: đo viền với nền dưới.
+  // Con dấu .v2-seal không đo ở đây: viền của nó là vòng medallion trang trí theo DESIGN (cùng họ ngoại lệ .mono ở (c)).
+  const g4 = await page.evaluate((s) => {
+    function parseC(c) { const m = c.match(/rgba?\(([^)]+)\)/); return m ? m[1].split(',').map(Number) : null; }
+    function lum(rgb) {
+      const f = (v) => { v /= 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); };
+      return 0.2126 * f(rgb[0]) + 0.7152 * f(rgb[1]) + 0.0722 * f(rgb[2]);
+    }
+    function ratio(a, b) { const l1 = lum(a), l2 = lum(b); return (Math.max(l1, l2) + 0.05) / (Math.min(l1, l2) + 0.05); }
+    function blend(fg, bg) { const a = fg.length > 3 ? fg[3] : 1; return [0, 1, 2].map((i) => Math.round(fg[i] * a + bg[i] * (1 - a))); }
+    function hexRgb(c) {
+      if (c.length === 4) return [1, 2, 3].map((i) => parseInt(c[i] + c[i], 16));
+      return [1, 3, 5].map((i) => parseInt(c.substr(i, 2), 16));
+    }
+    function effBg(el) {
+      let n = el.parentElement;
+      while (n) {
+        const cs = getComputedStyle(n);
+        const p = parseC(cs.backgroundColor);
+        if (p && (p.length < 4 || p[3] > 0)) return p.slice(0, 3);
+        const bgi = cs.backgroundImage;
+        if (bgi && bgi !== 'none') {
+          // Lấy màu stop ĐẦU TIÊN của gradient đầu tiên (stop rgb() chứa dấu phẩy nên không dùng [^,]+).
+          const gi = bgi.indexOf('linear-gradient(');
+          if (gi >= 0) {
+            const cm = bgi.slice(gi).match(/(#[0-9a-fA-F]{3,6}|rgba?\([^)]+\))/);
+            if (cm) {
+              const c = cm[1];
+              if (c[0] === '#') return hexRgb(c);
+              const pp = parseC(c);
+              if (pp && (pp.length < 4 || pp[3] > 0)) return pp.slice(0, 3);
+            }
+          }
+        }
+        n = n.parentElement;
+      }
+      return [255, 255, 255];
+    }
+    const out = [];
+    const root = document.querySelector(s);
+    for (const el of root.querySelectorAll('.v2-more, .v2-copy, .v2-dir')) {
+      const cs = getComputedStyle(el);
+      const bg = effBg(el);
+      const own = parseC(cs.backgroundColor);
+      const opaque = own && (own.length < 4 || own[3] > 0);
+      let edge, kind;
+      if (opaque) { edge = own.slice(0, 3); kind = 'face'; }
+      else {
+        const bc = parseC(el.classList.contains('v2-more') ? cs.borderBottomColor : cs.borderTopColor);
+        edge = blend(bc, bg); kind = 'border';
+      }
+      out.push({ el: el.tagName + '.' + String(el.className).slice(0, 30), kind, ratio: +ratio(edge, bg).toFixed(2) });
+    }
+    return out;
+  }, scope);
+  const g4Fail = g4.filter((x) => x.ratio < 3);
+  res.checks.g_border_contrast = { pass: g4Fail.length === 0, fail: g4Fail, measured: g4 };
+
+  // (g2) trạng thái rỗng: skeleton phải VẮNG MẶT khi câu rỗng hiện (chỉ lời chúc)
+  if (part === 'lc') {
+    const p2 = new URLSearchParams(params);
+    p2.set('wishes', '0');
+    await page.goto(`http://127.0.0.1:${port}/thu.html?${p2}`, { waitUntil: 'load', timeout: 60000 });
+    try { await page.waitForSelector('#env.gone', { timeout: 20000 }); } catch { /* */ }
+    await page.waitForTimeout(1500);
+    const empty = await page.evaluate((s) => {
+      const sec = document.querySelector(s);
+      const msg = sec.querySelector('[data-v2-wishes-msg]');
+      return { skel: sec.querySelectorAll('.v2-skel').length, msgHidden: msg.hidden, msgText: msg.textContent };
+    }, scope);
+    res.checks.g_empty_no_skeleton = { pass: empty.skel === 0 && !empty.msgHidden && empty.msgText.startsWith('Hãy là người đầu tiên'), ...empty };
+  }
+
+  // (g3) .frame đường đi @390 ≤506px (0,6 viewport)
+  if (part === 'dd') {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.waitForTimeout(400);
+    const fh = await page.evaluate((s) => Math.round(document.querySelector(s + ' .frame').getBoundingClientRect().height), scope);
+    res.checks.g_dir_frame = { pass: fh <= 506, frameH: fh, limit: 506 };
+  }
 
   // (f) jsQR — chỉ phong bì
   if (part === 'pb') {
