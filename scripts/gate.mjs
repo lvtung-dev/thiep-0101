@@ -98,6 +98,7 @@ async function runVariant(browser, port, variant) {
   params.set('lc', part === 'lc' ? ab : 'a');
   params.set('pb', part === 'pb' ? ab : 'a');
   params.set('dd', part === 'dd' ? ab : 'a');
+  params.set('draft', '0'); // v2: mặc định draft BẬT, gate quét QR phải tắt draft
   const chromePath = fs.existsSync(path.join(os.homedir(), '.cache/ms-playwright/chromium-1243/chrome-linux64/chrome'))
     ? path.join(os.homedir(), '.cache/ms-playwright/chromium-1243/chrome-linux64/chrome') : undefined;
   const ctx = await browser.newContext({ viewport: { width: 390, height: 844 } });
@@ -186,7 +187,9 @@ async function runVariant(browser, port, variant) {
     }
     res.checks.f_jsqr = { pass: qr.w360 === 'PLACEHOLDER-QR' && qr.w390 === 'PLACEHOLDER-QR', qr };
     // draft: QR phải vắng
-    await page.goto(`http://127.0.0.1:${port}/thu.html?${params}&draft=1`, { waitUntil: 'load', timeout: 60000 });
+    const draftParams = new URLSearchParams(params);
+    draftParams.set('draft', '1');
+    await page.goto(`http://127.0.0.1:${port}/thu.html?${draftParams}`, { waitUntil: 'load', timeout: 60000 });
     try { await page.waitForSelector('#env.gone', { timeout: 20000 }); } catch { /* */ }
     await page.waitForTimeout(1200);
     const draftQr = await page.evaluate((s) => {
