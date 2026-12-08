@@ -1175,9 +1175,8 @@ body.v6-paused .v6-count .pg { animation-play-state: paused; }
 [data-v2] .v2-copy{white-space:nowrap;padding:0 12px;}
 [data-v2] .v2-copied{margin:0;font:italic 500 var(--fs-sm)/1.4 var(--serif);color:var(--wine);visibility:hidden;}
 [data-v2] .v2-close{margin-top:20px;}
-/* phong bì ngà trong khung (PB-B) → đỏ rượu/vàng đậm để đọc được hình phong bì trên nền ngà */
-[data-v2="pb-b"] .v2-env-back,[data-v2="pb-b"] .v2-env-front{background:var(--card);}
-[data-v2="pb-b"] .v2-env-flap{background:var(--card);}
+/* phong bì ngà trong khung (PB-B): vân kim mờ dưới lớp ngà để đọc được hình phong bì trên nền ngà (phủ wine 0,12 — nhạt hơn 0,35 vòng 3) */
+[data-v2="pb-b"] .v2-env-back,[data-v2="pb-b"] .v2-env-front,[data-v2="pb-b"] .v2-env-flap{background-color:var(--card);background-image:linear-gradient(rgba(110,20,35,.12),rgba(110,20,35,.12)),url(img/kim.jpg);background-size:auto,200px auto;}
 /* PB-A nay cũng trong .frame (DESIGN luật 4): lead + nút đóng dùng màu trên ngà, không còn vàng nhạt trên nhung */
 [data-v2="pb-a"] .frame .v2-lead{color:var(--muted);}
 [data-v2="pb-a"] .frame .v2-more{color:var(--wine);}
