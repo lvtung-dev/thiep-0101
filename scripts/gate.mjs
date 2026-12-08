@@ -404,6 +404,41 @@ async function runVariant(browser, port, variant) {
       return notes.filter((n) => !n.hidden && n.offsetParent !== null).length;
     });
     res.checks.f_draft_note_off = { pass: nodraftNote === 0, visible: nodraftNote };
+    // Follow-up 4: nút "Đóng phong bì" @360 phải trọn trong viewport sau khi
+    // mở, 8/8 lượt (trước: 3/8 lượt settled bottom 804/740). Mở/đóng lại
+    // trong cùng trang để bắt flake do vị trí cuộn ban đầu khác nhau.
+    {
+      const closeParams = new URLSearchParams(params);
+      closeParams.set('draft', '0');
+      await page.goto(`http://127.0.0.1:${port}/thu.html?${closeParams}`, { waitUntil: 'load', timeout: 60000 });
+      try { await page.waitForSelector('#env.gone', { timeout: 20000 }); } catch { /* */ }
+      await page.waitForTimeout(1500);
+      await page.setViewportSize({ width: 360, height: 740 });
+      await page.waitForTimeout(750);
+      const bottoms = [];
+      for (let round = 0; round < 8; round++) {
+        await page.evaluate((s) => {
+          const btn = document.querySelector(s + ' [data-v2-open]');
+          if (btn) { btn.click(); }
+        }, scope);
+        await page.waitForTimeout(1500);
+        const b = await page.evaluate((s) => {
+          const cb = document.querySelector(s + ' [data-v2-close]');
+          if (!cb || cb.hidden) return null;
+          return Math.round(cb.getBoundingClientRect().bottom);
+        }, scope);
+        bottoms.push(b);
+        await page.evaluate((s) => {
+          const cb = document.querySelector(s + ' [data-v2-close]');
+          if (cb && !cb.hidden) { cb.click(); }
+        }, scope);
+        await page.waitForTimeout(900);
+      }
+      res.checks.g_close_btn_360 = {
+        pass: bottoms.every((b) => b !== null && b <= 740),
+        bottoms, limit: 740,
+      };
+    }
   }
 
   // (g6) S11: khe mép dưới khung QR → đầu tên chủ TK ≤24px (đo sau khi mở phong bì

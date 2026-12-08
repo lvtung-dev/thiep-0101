@@ -2475,21 +2475,34 @@ document.getElementById('env').dataset.hold = '1500';
     if (card) { card.removeAttribute('aria-hidden'); }
     if (closeBtn) { closeBtn.hidden = false; }
     if (hint) { hint.textContent = HINT_OPEN; }
-    if (card) { setTimeout(function () {
-      /* sau khi thẻ trượt xong (0,55s): cuộn để nút đóng thấy được trong viewport. */
-      var sec = env.closest('section');
-      if (sec) { sec.scrollIntoView({ block: 'start', behavior: 'auto' }); }
-      var cb = closeBtnOf(env);
-      if (cb && !cb.hidden) {
-        var r = cb.getBoundingClientRect();
-        if (r.bottom > window.innerHeight - 8 || r.top < 0) { cb.scrollIntoView({ block: 'nearest', behavior: 'auto' }); }
-        /* block:'nearest' có thể còn thừa vài px do làm tròn: đẩy nốt phần tràn + lề 12px. */
-        r = cb.getBoundingClientRect();
-        if (r.bottom > window.innerHeight - 8) { window.scrollBy(0, r.bottom - window.innerHeight + 12); }
-        r = cb.getBoundingClientRect();
-        if (r.top < 0) { window.scrollBy(0, r.top - 12); }
-      }
-    }, 650); }
+    if (card) {
+      var scrolled = false;
+      var scrollClose = function () {
+        if (scrolled || !env.classList.contains('open')) { return; }
+        scrolled = true;
+        /* Cuộn để nút đóng thấy được trong viewport. */
+        var sec = env.closest('section');
+        if (sec) { sec.scrollIntoView({ block: 'start', behavior: 'auto' }); }
+        var cb = closeBtnOf(env);
+        if (cb && !cb.hidden) {
+          var r = cb.getBoundingClientRect();
+          if (r.bottom > window.innerHeight - 8 || r.top < 0) { cb.scrollIntoView({ block: 'nearest', behavior: 'auto' }); }
+          /* block:'nearest' có thể còn thừa vài px do làm tròn: đẩy nốt phần tràn + lề 12px. */
+          r = cb.getBoundingClientRect();
+          if (r.bottom > window.innerHeight - 8) { window.scrollBy(0, r.bottom - window.innerHeight + 12); }
+          r = cb.getBoundingClientRect();
+          if (r.top < 0) { window.scrollBy(0, r.top - 12); }
+        }
+      };
+      /* Chờ transitionend chiều cao phong bì (0,55s) rồi mới cuộn: cuộn theo
+         timeout cố định đua với transition nên 3/8 lượt nút đóng còn dưới
+         viewport @360. Fallback 1200ms cho reduced-motion (transition:none). */
+      var onEnvEnd = function (e) {
+        if (e.target === env && e.propertyName === 'height') { env.removeEventListener('transitionend', onEnvEnd); scrollClose(); }
+      };
+      env.addEventListener('transitionend', onEnvEnd);
+      setTimeout(function () { env.removeEventListener('transitionend', onEnvEnd); scrollClose(); }, 1200);
+    }
   }
   function closeEnv(env) {
     if (!env.classList.contains('open')) { return; }
