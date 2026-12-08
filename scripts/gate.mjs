@@ -433,6 +433,20 @@ async function runVariant(browser, port, variant) {
       return Math.round(holder.getBoundingClientRect().top - qr.getBoundingClientRect().bottom);
     }, scopeQr);
     res.checks.g_qr_holder_gap = { pass: qrGap !== null && qrGap <= 24, gap: qrGap, limit: 24 };
+    // Follow-up 3: QR svg @390 phải đủ 240px với dư ≥2px (khung QR hẹp hơn
+    // làm svg tụt còn 238px ở vài lượt trước). Đo 3 lần liên tiếp.
+    const qrSlack = await page.evaluate((s) => {
+      const qr = document.querySelector(s + ' [data-v2-qr]');
+      const svg = document.querySelector(s + ' [data-v2-qr] svg');
+      if (!qr || !svg) return null;
+      const cs = getComputedStyle(qr);
+      const avail = qr.getBoundingClientRect().width
+        - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight)
+        - parseFloat(cs.borderLeftWidth) - parseFloat(cs.borderRightWidth);
+      return { svgW: Math.round(svg.getBoundingClientRect().width * 10) / 10, avail: Math.round(avail * 10) / 10, slack: Math.round((avail - svg.getBoundingClientRect().width) * 10) / 10 };
+    }, scopeQr);
+    const qrSlackOk = qrSlack !== null && qrSlack.svgW >= 240 && qrSlack.slack >= 2;
+    res.checks.g_qr_svg_slack = { pass: qrSlackOk, ...qrSlack, needSvg: 240, needSlack: 2 };
   }
   await ctx.close();
   return res;
