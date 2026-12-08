@@ -5,10 +5,11 @@
 //   Mặc định: all. "base" chỉ chạy (a)+(b) trên trang gốc (không có phương án mới).
 //
 // Cổng (theo task + DESIGN.md luật 5/6; luật 1 "chỉ thêm" KHÔNG áp cho nhánh
-// chốt — bỏ phương án không chọn là đúng ý task, nên (a) đổi thành kiểm
-// không còn dấu vết phương án cũ + index.html identical thu.html):
+// chốt — bỏ phương án không chọn là đúng ý task, nên (a) chỉ kiểm không còn
+// dấu vết phương án cũ. index.html đã trả về bản origin/main, KHÔNG cần giống
+// thu.html nữa — kiểm "index identical" bỏ từ task api-that 08/12/2026):
 //   (a) thu.html không còn data-v2="lc-b"|"pb-a"|"dd-a", không còn
-//       param('lc'|'pb'|'dd'); index.html cmp-identical thu.html.
+//       param('lc'|'pb'|'dd').
 //   (b) Font gate: Cormorant Garamond (500/600/italic 500) + Cormorant SC (600)
 //       phải LOAD THẬT (FontFace.status === 'loaded'), không chỉ
 //       document.fonts.check (check() trả true cả khi font tải lỗi — bẫy v1).
@@ -43,7 +44,6 @@ import fs from 'node:fs';
 import path from 'node:path';
 import os from 'node:os';
 import { fileURLToPath } from 'node:url';
-import { execSync } from 'node:child_process';
 import { createRequire } from 'node:module';
 
 const REPO = process.env.GATE_REPO || path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -103,9 +103,7 @@ function checkA() {
   const leftover = ['data-v2="lc-b"', 'data-v2="pb-a"', 'data-v2="dd-a"',
     "param('lc'", "param('pb'", "param('dd'", '?lc=', '?pb=', '?dd=']
     .filter((m) => html.includes(m));
-  let identical = false;
-  try { execSync('cmp -s thu.html index.html', { cwd: REPO }); identical = true; } catch { identical = false; }
-  return { pass: leftover.length === 0 && identical, leftover, indexIdentical: identical };
+  return { pass: leftover.length === 0, leftover };
 }
 
 async function runVariant(browser, port, variant) {
@@ -501,8 +499,8 @@ for (const f of ['cg500-vi.woff2', 'cg500-la.woff2', 'cg600-vi.woff2', 'cg600-la
 }
 
 const a = checkA();
-console.log(`(a) chốt: leftover=${JSON.stringify(a.leftover)} index.html identical thu.html=${a.indexIdentical} -> ${a.pass ? 'PASS' : 'FAIL'}`);
-if (!a.pass) { console.error('DỪNG: còn dấu vết phương án không chọn hoặc index.html khác thu.html.'); process.exit(1); }
+console.log(`(a) chốt: leftover=${JSON.stringify(a.leftover)} -> ${a.pass ? 'PASS' : 'FAIL'}`);
+if (!a.pass) { console.error('DỪNG: còn dấu vết phương án không chọn.'); process.exit(1); }
 
 const { server, port } = await serve();
 const proxyUrl = process.env.https_proxy || process.env.HTTPS_PROXY || '';

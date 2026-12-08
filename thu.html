@@ -1602,7 +1602,7 @@ body.v6-paused .v6-count .pg { animation-play-state: paused; }
       <div class="frame reveal">
         <p class="kicker">Mọi người nhắn gửi</p>
         <h2>Lời <em>chúc</em></h2>
-        <p class="v2-note">Lời chúc hiện sau khi cô dâu chú rể đọc</p>
+        <p class="v2-note">Lời chúc mới nhất hiện trước</p>
         <ul class="v2-wishes" data-v2-wishes></ul>
         <p class="v2-wishes-msg" data-v2-wishes-msg hidden></p>
         <button type="button" class="btn v2-more" data-v2-more hidden>Xem thêm</button>
@@ -2245,41 +2245,54 @@ document.getElementById('env').dataset.hold = '1500';
     a.href = 'https://www.google.com/maps/dir/?api=1&destination=' + encodeURIComponent(PLACEHOLDERS.coords);
   });
 
-  /* ---------- Lời chúc: mock fetch cục bộ, 8 lời đã duyệt + 1 lời chưa duyệt, không gọi API thật ---------- */
+  /* ---------- Lời chúc: API thật; dữ liệu giả dưới đây CHỈ dùng khi có ?wishes= để demo/chụp ảnh ---------- */
+  var WISHES_API = 'https://staging1.api.miniai.vn/api/wedding-rsvp/wishes?invitationSlug=chau-truc';
   var WISHES = [
-    { text: 'Chúc hai bạn trăm năm hạnh phúc, đi đâu cũng có nhau như hình với bóng.', name: 'Cô Lan', approved: true },
-    { text: 'Mong Châu và Trúc luôn nắm tay nhau qua mọi mùa nắng mưa của đời.', name: 'Anh Minh', approved: true },
-    { text: 'Hạnh phúc không phải đích đến, mà là từng ngày cùng nhau đi tới.', name: 'Chị Hạnh', approved: true },
-    { text: 'Chúc mừng hai bạn! Mong sớm có tin vui để cả nhà cùng mừng.', name: 'Dì Tư', approved: true },
-    { text: 'Nhìn hai bạn, tôi tin vào duyên phận. Trăm năm tình viên mãn.', name: 'Bác Sáu', approved: true },
-    { text: 'Chúc hai bạn một đời an yên, một nhà ấm áp, một lòng son sắt.', name: 'Cô Ba', approved: true },
-    { text: 'Từ hôm nay, mỗi sáng thức dậy đều là một ngày đáng mong chờ.', name: 'Bạn Thu', approved: true },
-    { text: 'Chúc mừng hạnh phúc! Mong hai bạn mãi là nhà của nhau.', name: 'Anh Kiệt', approved: true },
-    { text: 'Chúc hai bạn sớm có tin vui, cả nhà cùng mừng.', name: 'Chị Mai', approved: false } /* chưa duyệt: mock trả về nhưng KHÔNG hiện (cơ chế S6) */
+    { text: 'Chúc hai bạn trăm năm hạnh phúc, đi đâu cũng có nhau như hình với bóng.', name: 'Cô Lan' },
+    { text: 'Mong Châu và Trúc luôn nắm tay nhau qua mọi mùa nắng mưa của đời.', name: 'Anh Minh' },
+    { text: 'Hạnh phúc không phải đích đến, mà là từng ngày cùng nhau đi tới.', name: 'Chị Hạnh' },
+    { text: 'Chúc mừng hai bạn! Mong sớm có tin vui để cả nhà cùng mừng.', name: 'Dì Tư' },
+    { text: 'Nhìn hai bạn, tôi tin vào duyên phận. Trăm năm tình viên mãn.', name: 'Bác Sáu' },
+    { text: 'Chúc hai bạn một đời an yên, một nhà ấm áp, một lòng son sắt.', name: 'Cô Ba' },
+    { text: 'Từ hôm nay, mỗi sáng thức dậy đều là một ngày đáng mong chờ.', name: 'Bạn Thu' },
+    { text: 'Chúc mừng hạnh phúc! Mong hai bạn mãi là nhà của nhau.', name: 'Anh Kiệt' }
   ];
-  var LONG_WISH = { text: 'Chúc hai bạn trăm năm hạnh phúc, đi đâu cũng có nhau như hình với bóng, qua bao mùa nắng mưa vẫn nắm tay nhau thật chặt, mỗi sáng thức dậy đều thấy đời đáng sống hơn hôm qua, và mỗi tối trở về đều có một mái nhà ấm áp đợi mình.', name: 'Cô Lan', approved: true };
-  var wishesMode = param('wishes', '3');
+  var LONG_WISH = { text: 'Chúc hai bạn trăm năm hạnh phúc, đi đâu cũng có nhau như hình với bóng, qua bao mùa nắng mưa vẫn nắm tay nhau thật chặt, mỗi sáng thức dậy đều thấy đời đáng sống hơn hôm qua, và mỗi tối trở về đều có một mái nhà ấm áp đợi mình.', name: 'Cô Lan' };
+  var wishesDemo = params.get('wishes');
   function fetchWishes() {
     /* S2: timeout 10s bằng AbortController; ?wishes=hang mô phỏng API treo để demo đường timeout. */
     var controller = (typeof AbortController === 'function') ? new AbortController() : null;
     var signal = controller ? controller.signal : null;
     var timer = setTimeout(function () { if (controller) { controller.abort(); } }, 10000);
-    var pending = null;
-    return new Promise(function (resolve, reject) {
-      function done(fn, arg) {
+    if (wishesDemo !== null) {
+      return new Promise(function (resolve, reject) {
+        function done(fn, arg) {
+          clearTimeout(timer);
+          fn(arg);
+        }
+        if (signal) { signal.addEventListener('abort', function () { done(reject, new Error('timeout')); }); }
+        setTimeout(function () {
+          if (signal && signal.aborted) { return; }
+          if (wishesDemo === 'error') { done(reject, new Error('mock network error')); return; }
+          if (wishesDemo === '0') { done(resolve, []); return; }
+          if (wishesDemo === 'long') { done(resolve, [LONG_WISH].concat(WISHES.slice(0, 7))); return; }
+          done(resolve, WISHES.slice());
+        }, wishesDemo === 'hang' ? 30000 : 250);
+      });
+    }
+    return fetch(WISHES_API, { signal: signal }).then(function (res) {
+      /* Endpoint có thể chưa chạy trên staging: 404, hoặc trả trang HTML thay
+         vì JSON, đều hiện như trạng thái rỗng, không lỗi console. */
+      if (res.status === 404) { clearTimeout(timer); return []; }
+      if (!res.ok) { clearTimeout(timer); throw new Error('wishes ' + res.status); }
+      return res.json().then(function (json) {
         clearTimeout(timer);
-        if (pending !== null) { clearTimeout(pending); }
-        fn(arg);
-      }
-      if (signal) { signal.addEventListener('abort', function () { done(reject, new Error('timeout')); }); }
-      pending = setTimeout(function () {
-        if (signal && signal.aborted) { return; }
-        if (wishesMode === 'error') { done(reject, new Error('mock network error')); return; }
-        if (wishesMode === '0') { done(resolve, []); return; }
-        if (wishesMode === 'long') { done(resolve, [LONG_WISH].concat(WISHES.slice(0, 7))); return; }
-        done(resolve, WISHES.slice());
-      }, wishesMode === 'hang' ? 30000 : 250);
-    });
+        if (!json || !Array.isArray(json.data)) { return []; }
+        return json.data.slice(0, 100).map(function (w) {
+          return { text: String(w.message == null ? '' : w.message), name: String(w.guestName == null ? '' : w.guestName) };
+        }).filter(function (w) { return w.text !== ''; });
+      }, function () { clearTimeout(timer); return []; });
+    }, function (err) { clearTimeout(timer); throw err; });
   }
   function wishItem(w) {
     var li = document.createElement('li');
@@ -2294,6 +2307,7 @@ document.getElementById('env').dataset.hold = '1500';
     li.appendChild(n);
     return li;
   }
+  var prependWishFn = null;
   function setupWishes(section) {
     var list = section.querySelector('[data-v2-wishes]');
     var msg = section.querySelector('[data-v2-wishes-msg]');
@@ -2303,7 +2317,16 @@ document.getElementById('env').dataset.hold = '1500';
     retry.type = 'button';
     retry.className = 'btn v2-more';
     retry.textContent = 'Thử lại';
-    var items = [], shown = 0;
+    var items = [], shown = 0, loading = false, pending = [];
+    function prependWish(w) {
+      if (!w || !w.text) { return; }
+      if (loading) { pending.push(w); return; }
+      items.unshift(w);
+      hideMsg();
+      shown = Math.min(shown + 1, items.length);
+      render();
+    }
+    prependWishFn = prependWish;
     function showMsg(text, withRetry) {
       msg.textContent = text;
       if (withRetry) { msg.appendChild(retry); }
@@ -2338,6 +2361,7 @@ document.getElementById('env').dataset.hold = '1500';
       hideMsg();
       list.textContent = '';
       more.hidden = true;
+      loading = true;
       /* S2: trạng thái tải dùng khung giữ chỗ (skeleton) thay vì chỉ dòng chữ. */
       list.setAttribute('aria-busy', 'true');
       [100, 82, 64].forEach(function (w) {
@@ -2348,14 +2372,17 @@ document.getElementById('env').dataset.hold = '1500';
         list.appendChild(sk);
       });
       fetchWishes().then(function (got) {
+        loading = false;
         list.removeAttribute('aria-busy');
         hideMsg();
-        items = got.filter(function (w) { return w.approved !== false; });
+        items = got.slice();
+        if (pending.length) { items = pending.concat(items); pending = []; }
         shown = 0;
         if (!items.length) { list.textContent = ''; showMsg('Hãy là người đầu tiên chia sẻ lời chúc.', false); return; }
         shown = Math.min(3, items.length);
         render();
       }, function () {
+        loading = false;
         list.removeAttribute('aria-busy');
         list.textContent = '';
         more.hidden = true;
@@ -2543,12 +2570,22 @@ document.getElementById('env').dataset.hold = '1500';
   var rsvpForm = document.getElementById('rsvp-form');
   var thanksBox = document.getElementById('thanks');
   if (rsvpForm && thanksBox && msgInput) {
-    var sentWish = '';
-    rsvpForm.addEventListener('submit', function () { sentWish = msgInput.value.trim(); });
+    var sentWish = '', sentName = '', lastPrepended = '';
+    rsvpForm.addEventListener('submit', function () {
+      sentWish = msgInput.value.trim();
+      sentName = rsvpForm.guestName.value.trim();
+    });
     function renderSentWish() {
       var old = thanksBox.querySelector('.v2-sent');
       if (old) { old.remove(); }
       if (thanksBox.hidden || !sentWish) { return; }
+      /* Gửi RSVP thành công có message: chèn lời vừa gửi lên đầu danh sách
+         lời chúc ngay (không chờ tải lại); mỗi lần gửi chỉ chèn một lần. */
+      var key = sentName + '\n' + sentWish;
+      if (prependWishFn && key !== lastPrepended) {
+        lastPrepended = key;
+        prependWishFn({ text: sentWish, name: sentName || 'Khách mời' });
+      }
       var box = document.createElement('div');
       box.className = 'v2-sent';
       box.setAttribute('role', 'status');
