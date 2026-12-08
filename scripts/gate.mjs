@@ -383,6 +383,27 @@ async function runVariant(browser, port, variant) {
       return (qcs.display === 'none' || qcs.visibility === 'hidden' || q.offsetParent === null) ? 'qr-hidden' : 'VISIBLE';
     }, scope);
     res.checks.f_draft = { pass: draftQr === 'section-hidden', state: draftQr };
+    // Follow-up 1: draft=1 hiện đúng 1 dòng báo trung lập (khôi phục 3 dòng JS
+    // 681d829 xoá nhầm); draft=0 không hiện dòng nào.
+    const draftNote = await page.evaluate(() => {
+      const notes = [...document.querySelectorAll('[data-v2-draft-note]')];
+      const vis = notes.filter((n) => !n.hidden && n.offsetParent !== null);
+      return { count: notes.length, visible: vis.length, text: vis[0] ? vis[0].textContent.trim() : null };
+    });
+    res.checks.f_draft_note = {
+      pass: draftNote.count === 1 && draftNote.visible === 1 && draftNote.text === 'Thông tin sẽ được cập nhật sau.',
+      ...draftNote,
+    };
+    const nodraftParams = new URLSearchParams(params);
+    nodraftParams.set('draft', '0');
+    await page.goto(`http://127.0.0.1:${port}/thu.html?${nodraftParams}`, { waitUntil: 'load', timeout: 60000 });
+    try { await page.waitForSelector('#env.gone', { timeout: 20000 }); } catch { /* */ }
+    await page.waitForTimeout(1200);
+    const nodraftNote = await page.evaluate(() => {
+      const notes = [...document.querySelectorAll('[data-v2-draft-note]')];
+      return notes.filter((n) => !n.hidden && n.offsetParent !== null).length;
+    });
+    res.checks.f_draft_note_off = { pass: nodraftNote === 0, visible: nodraftNote };
   }
 
   // (g6) S11: khe mép dưới khung QR → đầu tên chủ TK ≤24px (đo sau khi mở phong bì

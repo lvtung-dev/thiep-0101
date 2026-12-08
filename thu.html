@@ -2307,7 +2307,9 @@ document.getElementById('env').dataset.hold = '1500';
     Array.prototype.forEach.call(document.querySelectorAll('[data-v2^="pb-"]'), function (sec) {
       sec.hidden = true;
     });
-    /* Vòng sửa hẹp (4): dòng báo draft không hiện lẻ ngoài mục — ẩn cùng mục phong bì (phần tử vẫn trong DOM, luôn hidden). */
+    /* Vòng 3: mục phong bì biến mất thì để lại một dòng báo trung lập đúng chỗ đó. */
+    var draftNote = document.querySelector('[data-v2-draft-note]');
+    if (draftNote) { draftNote.hidden = false; }
   }
 
   /* Điền giá trị giữ chỗ (đường đi, tên NH, chủ TK). SĐT thành link tel: (giữ số giữ chỗ). */
