@@ -421,13 +421,16 @@ async function runVariant(browser, port, variant) {
           const btn = document.querySelector(s + ' [data-v2-open]');
           if (btn) { btn.click(); }
         }, scope);
+        // Đo ở cả 1500ms và 1800ms: flake cũ settle ở bottom 804 ở cả hai mốc.
         await page.waitForTimeout(1500);
-        const b = await page.evaluate((s) => {
+        const measureBottom = async () => page.evaluate((s) => {
           const cb = document.querySelector(s + ' [data-v2-close]');
           if (!cb || cb.hidden) return null;
           return Math.round(cb.getBoundingClientRect().bottom);
         }, scope);
-        bottoms.push(b);
+        bottoms.push(await measureBottom());
+        await page.waitForTimeout(300);
+        bottoms.push(await measureBottom());
         await page.evaluate((s) => {
           const cb = document.querySelector(s + ' [data-v2-close]');
           if (cb && !cb.hidden) { cb.click(); }

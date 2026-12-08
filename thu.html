@@ -2477,6 +2477,17 @@ document.getElementById('env').dataset.hold = '1500';
     if (hint) { hint.textContent = HINT_OPEN; }
     if (card) {
       var scrolled = false;
+      /* Đo lại sau khi cuộn: 5/44 lượt mở lại nhanh nút đóng vẫn settle ở
+         bottom 804 (thiếu đúng 76px hiệu chỉnh) — layout đẩy nút xuống sau
+         khi scrollClose đo xong. Đo lại 5 lần, cuộn bù nếu còn tràn. */
+      var verifyClose = function (left) {
+        if (!env.classList.contains('open')) { return; }
+        var cb = closeBtnOf(env);
+        if (!cb || cb.hidden) { return; }
+        var r = cb.getBoundingClientRect();
+        if (r.bottom > window.innerHeight - 8) { window.scrollBy(0, r.bottom - window.innerHeight + 12); }
+        if (left > 0) { setTimeout(function () { verifyClose(left - 1); }, 250); }
+      };
       var scrollClose = function () {
         if (scrolled || !env.classList.contains('open')) { return; }
         scrolled = true;
@@ -2493,6 +2504,7 @@ document.getElementById('env').dataset.hold = '1500';
           r = cb.getBoundingClientRect();
           if (r.top < 0) { window.scrollBy(0, r.top - 12); }
         }
+        verifyClose(5);
       };
       /* Chờ transitionend chiều cao phong bì (0,55s) rồi mới cuộn: cuộn theo
          timeout cố định đua với transition nên 3/8 lượt nút đóng còn dưới
