@@ -1,10 +1,14 @@
-// gate.mjs — cổng kiểm cho Bước 3 v2 (thiệp Châu–Trúc, nhánh thiep-loi-chuc-v2).
+// gate.mjs — cổng kiểm cho bản chốt (thiệp Châu–Trúc, nhánh thiep-loi-chuc-chot).
+// Chỉ còn LC-A · PB-B · DD-B; không còn tham số chọn phương án (?lc/?pb/?dd).
 //
-// Chạy: node scripts/gate.mjs [lc-a|lc-b|pb-a|pb-b|dd-a|dd-b|all|base] [--json]
+// Chạy: node scripts/gate.mjs [lc-a|pb-b|dd-b|all|base] [--json]
 //   Mặc định: all. "base" chỉ chạy (a)+(b) trên trang gốc (không có phương án mới).
 //
-// Cổng (theo task + DESIGN.md luật 1/5/6):
-//   (a) git diff --numstat origin/main -- thu.html: số dòng XOÁ = 0.
+// Cổng (theo task + DESIGN.md luật 5/6; luật 1 "chỉ thêm" KHÔNG áp cho nhánh
+// chốt — bỏ phương án không chọn là đúng ý task, nên (a) đổi thành kiểm
+// không còn dấu vết phương án cũ + index.html identical thu.html):
+//   (a) thu.html không còn data-v2="lc-b"|"pb-a"|"dd-a", không còn
+//       param('lc'|'pb'|'dd'); index.html cmp-identical thu.html.
 //   (b) Font gate: Cormorant Garamond (500/600/italic 500) + Cormorant SC (600)
 //       phải LOAD THẬT (FontFace.status === 'loaded'), không chỉ
 //       document.fonts.check (check() trả true cả khi font tải lỗi — bẫy v1).
@@ -45,13 +49,13 @@ import { createRequire } from 'node:module';
 const REPO = process.env.GATE_REPO || path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const DEPS = process.env.GATE_DEPS || path.join(os.homedir(), 'workspace', 'loi-chuc-v2', 'node_modules');
 const FONTS = process.env.GATE_FONTS || path.join(os.homedir(), 'workspace', 'loi-chuc-v2', 'fonts');
-const OUTDIR = process.env.GATE_OUT || path.join(os.homedir(), 'workspace', 'loi-chuc-v2');
+const OUTDIR = process.env.GATE_OUT || path.join(os.homedir(), 'workspace', 'loi-chuc-chot');
 const req = createRequire(DEPS + path.sep);
 const { chromium } = req('playwright-core');
 const jsQR = req('jsqr');
 const { PNG } = req('pngjs');
 
-const VARIANTS = ['lc-a', 'lc-b', 'pb-a', 'pb-b', 'dd-a', 'dd-b'];
+const VARIANTS = ['lc-a', 'pb-b', 'dd-b'];
 const VIEWPORTS = [
   { w: 360, h: 740 }, { w: 375, h: 667 }, { w: 390, h: 844 },
   { w: 430, h: 932 }, { w: 1280, h: 800 },
@@ -95,21 +99,20 @@ function serve() {
 }
 
 function checkA() {
-  try { execSync('git fetch origin --quiet', { cwd: REPO, stdio: 'ignore', timeout: 60000 }); } catch { /* offline fetch: dùng origin/main đã có */ }
-  const out = execSync('git diff --numstat origin/main -- thu.html', { cwd: REPO, encoding: 'utf8' }).trim();
-  if (!out) return { pass: true, added: 0, deleted: 0, note: 'thu.html không khác origin/main' };
-  const [added, deleted] = out.split('\t').map(Number);
-  return { pass: deleted === 0, added, deleted, note: out };
+  const html = fs.readFileSync(path.join(REPO, 'thu.html'), 'utf8');
+  const leftover = ['data-v2="lc-b"', 'data-v2="pb-a"', 'data-v2="dd-a"',
+    "param('lc'", "param('pb'", "param('dd'", '?lc=', '?pb=', '?dd=']
+    .filter((m) => html.includes(m));
+  let identical = false;
+  try { execSync('cmp -s thu.html index.html', { cwd: REPO }); identical = true; } catch { identical = false; }
+  return { pass: leftover.length === 0 && identical, leftover, indexIdentical: identical };
 }
 
 async function runVariant(browser, port, variant) {
   const res = { variant, checks: {} };
   const params = new URLSearchParams();
   const part = variant.slice(0, 2), ab = variant.slice(3);
-  params.set('lc', part === 'lc' ? ab : 'a');
-  params.set('pb', part === 'pb' ? ab : 'a');
-  params.set('dd', part === 'dd' ? ab : 'a');
-  params.set('draft', '0'); // v2: mặc định draft BẬT, gate quét QR phải tắt draft
+  params.set('draft', '0'); // mặc định draft BẬT, gate quét QR phải tắt draft
   const chromePath = fs.existsSync(path.join(os.homedir(), '.cache/ms-playwright/chromium-1243/chrome-linux64/chrome'))
     ? path.join(os.homedir(), '.cache/ms-playwright/chromium-1243/chrome-linux64/chrome') : undefined;
   const ctx = await browser.newContext({ viewport: { width: 390, height: 844 } });
@@ -278,8 +281,8 @@ async function runVariant(browser, port, variant) {
   // (N=5 + lời dài mở rộng, N=8 mở rộng). Đo trên trang chuẩn lc-a + phong bì
   // của phương án đang kiểm, @390 (viewport 844, trần 1266px).
   {
-    const pbAb = part === 'pb' ? ab : 'a';
-    const gapParams = new URLSearchParams({ lc: 'a', pb: pbAb, dd: 'a', draft: '0', wishes: 'long' });
+    const pbAb = 'b';
+    const gapParams = new URLSearchParams({ draft: '0', wishes: 'long' });
     await page.goto(`http://127.0.0.1:${port}/thu.html?${gapParams}`, { waitUntil: 'load', timeout: 60000 });
     try { await page.waitForSelector('#env.gone', { timeout: 20000 }); } catch { /* */ }
     await page.waitForTimeout(1500);
@@ -447,8 +450,8 @@ async function runVariant(browser, port, variant) {
   // (g6) S11: khe mép dưới khung QR → đầu tên chủ TK ≤24px (đo sau khi mở phong bì
   // @390, trên trang chuẩn lc-a + phong bì của phương án đang kiểm).
   {
-    const pbAb = part === 'pb' ? ab : 'a';
-    const qrParams = new URLSearchParams({ lc: 'a', pb: pbAb, dd: 'a', draft: '0', wishes: '3' });
+    const pbAb = 'b';
+    const qrParams = new URLSearchParams({ draft: '0', wishes: '3' });
     await page.goto(`http://127.0.0.1:${port}/thu.html?${qrParams}`, { waitUntil: 'load', timeout: 60000 });
     try { await page.waitForSelector('#env.gone', { timeout: 20000 }); } catch { /* */ }
     await page.waitForTimeout(1500);
@@ -498,8 +501,8 @@ for (const f of ['cg500-vi.woff2', 'cg500-la.woff2', 'cg600-vi.woff2', 'cg600-la
 }
 
 const a = checkA();
-console.log(`(a) diff origin/main -- thu.html: +${a.added} -${a.deleted} -> ${a.pass ? 'PASS' : 'FAIL (có dòng xoá)'}`);
-if (!a.pass) { console.error('DỪNG: thu.html có dòng bị xoá/sửa so với main.'); process.exit(1); }
+console.log(`(a) chốt: leftover=${JSON.stringify(a.leftover)} index.html identical thu.html=${a.indexIdentical} -> ${a.pass ? 'PASS' : 'FAIL'}`);
+if (!a.pass) { console.error('DỪNG: còn dấu vết phương án không chọn hoặc index.html khác thu.html.'); process.exit(1); }
 
 const { server, port } = await serve();
 const proxyUrl = process.env.https_proxy || process.env.HTTPS_PROXY || '';

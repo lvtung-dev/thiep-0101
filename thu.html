@@ -1126,7 +1126,6 @@ body.v6-paused .v6-count .pg { animation-play-state: paused; }
 [data-v2] h2 em{color:var(--wine) !important;}
 [data-v2] .kicker{color:var(--gold-ink);}
 [data-v2] .v2-lead{margin-top:14px;font:500 var(--fs-md)/1.5 var(--serif);color:var(--muted);}
-[data-v2="pb-a"] .v2-lead{color:var(--gold-3);}
 [data-v2] .v2-note{margin-top:16px;font:italic 500 var(--fs-sm)/1.4 var(--serif);color:var(--muted);}
 /* liên kết chữ: gạch chân 2px vàng đậm (≥3:1 trên ngà), vùng chạm ≥44px */
 [data-v2] .v2-more{display:inline-flex;align-items:center;justify-content:center;min-height:44px;min-width:44px;padding:6px 12px;border:0;border-bottom:2px solid var(--gold-1);border-radius:0;background:transparent;color:var(--wine);cursor:pointer;}
@@ -1138,16 +1137,10 @@ body.v6-paused .v6-count .pg { animation-play-state: paused; }
 [data-v2] .v2-wish-text{margin:0;font:italic 500 var(--fs-lg)/1.5 var(--serif);color:var(--ink);overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden;}
 [data-v2] .v2-wish.expanded .v2-wish-text{display:block;-webkit-line-clamp:unset;overflow:visible;}
 [data-v2] .v2-wish-name{margin:12px 0 0;}
-[data-v2] .v2-wish-big .v2-wish-text{font-size:var(--fs-lg);line-height:1.5;}
 [data-v2] .v2-wishes-msg{margin:26px 0 0;font:italic 500 var(--fs-md)/1.5 var(--serif);color:var(--muted);}
 [data-v2] .v2-wishes-msg .v2-more{display:flex;margin:12px auto 0;}
 [data-v2] .v2-expand{margin-top:10px;padding:6px 0;}
 [data-v2] .v2-skel{height:18px;margin:16px 0;border-radius:2px;background:var(--hair);opacity:.35;}
-/* phong bì đỏ rượu đứng riêng trên nền nhung (PB-A) */
-[data-v2="pb-a"]{color:var(--on-photo);}
-[data-v2="pb-a"] .kicker{color:var(--gold-3);}
-[data-v2="pb-a"] h2 em{color:var(--gold-3) !important;}
-[data-v2="pb-a"] .v2-more{color:var(--gold-3);}
 /* phong bì: đóng cao min(330px,44vh) — ≤45% viewport ở cả 5 khổ (375×667: 293px), mở cao 620px để thẻ QR trồi hẳn lên */
 [data-v2] .v2-env{position:relative;width:min(100%,340px);height:min(330px,44vh);margin:28px auto 0;overflow:hidden;perspective:900px;transition:height .55s var(--soft);}
 [data-v2] .v2-env.open{height:620px;}
@@ -1177,22 +1170,12 @@ body.v6-paused .v6-count .pg { animation-play-state: paused; }
 [data-v2] .v2-close{margin-top:20px;}
 /* phong bì ngà trong khung (PB-B): vân kim mờ dưới lớp ngà để đọc được hình phong bì trên nền ngà (phủ wine 0,12 — nhạt hơn 0,35 vòng 3) */
 [data-v2="pb-b"] .v2-env-back,[data-v2="pb-b"] .v2-env-front,[data-v2="pb-b"] .v2-env-flap{background-color:var(--card);background-image:linear-gradient(rgba(110,20,35,.12),rgba(110,20,35,.12)),url(img/kim.jpg);background-size:auto,200px auto;}
-/* PB-A nay cũng trong .frame (DESIGN luật 4): lead + nút đóng dùng màu trên ngà, không còn vàng nhạt trên nhung */
-[data-v2="pb-a"] .frame .v2-lead{color:var(--muted);}
-[data-v2="pb-a"] .frame .v2-more{color:var(--wine);}
 /* Khung phong bì không có huy hiệu trên mép nên padding-top 64px là thừa: 40px cho gọn, cũng bớt khe hở S8(a) */
-[data-v2="pb-a"] .frame,[data-v2="pb-b"] .frame{padding-top:40px;}
-/* đường đi — thu padding khung để .frame ≤506px @390 (DD-A 523→483, DD-B 530→490) */
-[data-v2="dd-a"] .frame,[data-v2="dd-b"] .frame{padding-top:40px;padding-bottom:24px;padding-left:28px;}
+[data-v2="pb-b"] .frame{padding-top:40px;}
+/* đường đi — thu padding khung để .frame ≤506px @390 (DD-B 530→490) */
+[data-v2="dd-b"] .frame{padding-top:40px;padding-bottom:24px;padding-left:28px;}
 /* dòng báo trung lập khi draft bật (ngoài mục phong bì): không nhắc mừng cưới/quà/tiền */
 .v2-draft-note{margin:36px auto 8px;padding:0 28px;text-align:center;font:italic 500 var(--fs-md)/1.5 var(--serif);color:var(--gold-3);}
-/* đường đi — bảng hàng (DD-A) */
-[data-v2] .v2-rows{margin:26px 0 0;text-align:left;}
-[data-v2] .v2-row{display:grid;grid-template-columns:auto 1fr;gap:8px 16px;align-items:baseline;padding:14px 0;border-top:1px solid var(--hair);}
-[data-v2] .v2-row:first-child{border-top:0;}
-[data-v2] .v2-row dt{font:600 var(--fs-xs)/1.4 var(--caps);letter-spacing:.18em;text-transform:uppercase;color:var(--gold-ink);}
-[data-v2] .v2-row dd{margin:0;text-align:right;font:500 var(--fs-md)/1.4 var(--serif);color:var(--ink);}
-[data-v2] .v2-row dd a[href^="tel:"]{display:inline-flex;align-items:center;min-height:44px;color:var(--ink);text-decoration:underline;text-underline-offset:3px;}
 [data-v2] .v2-dir{margin-top:26px;width:100%;}
 /* đường đi — các bước (DD-B): nhãn + giá trị chung 1 dòng */
 [data-v2] .v2-steps{list-style:none;margin:26px 0 0;padding:0;text-align:left;}
@@ -1483,22 +1466,6 @@ body.v6-paused .v6-count .pg { animation-play-state: paused; }
       </div>
     </div>
   </section>
-  <section class="sheet" data-v2="dd-a">
-    <div class="wrap">
-      <div class="frame reveal">
-        <p class="kicker">Đường đi</p>
-        <h2>Đường đi <em>&amp; gửi xe</em></h2>
-        <dl class="v2-rows">
-          <div class="v2-row"><dt>Cổng</dt><dd data-draft data-v2-ph="gate"></dd></div>
-          <div class="v2-row"><dt>Ô tô</dt><dd data-draft data-v2-ph="car"></dd></div>
-          <div class="v2-row"><dt>Xe máy</dt><dd data-draft data-v2-ph="bike"></dd></div>
-          <div class="v2-row"><dt>Gọi</dt><dd data-draft><a data-v2-ph="phone" href="tel:0900000000">0900 000 000</a></dd></div>
-        </dl>
-        <a class="btn solid v2-dir" data-v2-dir target="_blank" rel="noopener">Chỉ đường</a>
-      </div>
-    </div>
-  </section>
-
   <section class="sheet" data-v2="dd-b">
     <div class="wrap">
       <div class="frame reveal">
@@ -1603,29 +1570,6 @@ body.v6-paused .v6-count .pg { animation-play-state: paused; }
     </div>
   </section>
 
-  <section class="sheet" data-v2="pb-a">
-    <div class="wrap">
-      <div class="frame reveal">
-      <p class="v2-lead" data-v2-hint>Chạm vào con dấu để mở phong bì</p>
-      <div class="v2-env" data-v2-env>
-        <div class="v2-env-card" id="v2-card-pb-a" data-v2-card aria-hidden="true">
-          <div class="v2-qr" data-v2-qr><svg viewBox="0 0 29 29" shape-rendering="crispEdges" role="img" aria-label="Mã QR mừng cưới" xmlns="http://www.w3.org/2000/svg"><path d="M4,4H5V5H4zM5,4H6V5H5zM6,4H7V5H6zM7,4H8V5H7zM8,4H9V5H8zM9,4H10V5H9zM10,4H11V5H10zM14,4H15V5H14zM15,4H16V5H15zM16,4H17V5H16zM18,4H19V5H18zM19,4H20V5H19zM20,4H21V5H20zM21,4H22V5H21zM22,4H23V5H22zM23,4H24V5H23zM24,4H25V5H24zM4,5H5V6H4zM10,5H11V6H10zM14,5H15V6H14zM15,5H16V6H15zM18,5H19V6H18zM24,5H25V6H24zM4,6H5V7H4zM6,6H7V7H6zM7,6H8V7H7zM8,6H9V7H8zM10,6H11V7H10zM12,6H13V7H12zM13,6H14V7H13zM16,6H17V7H16zM18,6H19V7H18zM20,6H21V7H20zM21,6H22V7H21zM22,6H23V7H22zM24,6H25V7H24zM4,7H5V8H4zM6,7H7V8H6zM7,7H8V8H7zM8,7H9V8H8zM10,7H11V8H10zM12,7H13V8H12zM13,7H14V8H13zM14,7H15V8H14zM15,7H16V8H15zM18,7H19V8H18zM20,7H21V8H20zM21,7H22V8H21zM22,7H23V8H22zM24,7H25V8H24zM4,8H5V9H4zM6,8H7V9H6zM7,8H8V9H7zM8,8H9V9H8zM10,8H11V9H10zM12,8H13V9H12zM14,8H15V9H14zM15,8H16V9H15zM16,8H17V9H16zM18,8H19V9H18zM20,8H21V9H20zM21,8H22V9H21zM22,8H23V9H22zM24,8H25V9H24zM4,9H5V10H4zM10,9H11V10H10zM12,9H13V10H12zM13,9H14V10H13zM14,9H15V10H14zM16,9H17V10H16zM18,9H19V10H18zM24,9H25V10H24zM4,10H5V11H4zM5,10H6V11H5zM6,10H7V11H6zM7,10H8V11H7zM8,10H9V11H8zM9,10H10V11H9zM10,10H11V11H10zM12,10H13V11H12zM14,10H15V11H14zM16,10H17V11H16zM18,10H19V11H18zM19,10H20V11H19zM20,10H21V11H20zM21,10H22V11H21zM22,10H23V11H22zM23,10H24V11H23zM24,10H25V11H24zM12,11H13V12H12zM13,11H14V12H13zM15,11H16V12H15zM16,11H17V12H16zM4,12H5V13H4zM6,12H7V13H6zM7,12H8V13H7zM8,12H9V13H8zM9,12H10V13H9zM10,12H11V13H10zM14,12H15V13H14zM16,12H17V13H16zM18,12H19V13H18zM19,12H20V13H19zM20,12H21V13H20zM21,12H22V13H21zM22,12H23V13H22zM5,13H6V14H5zM7,13H8V14H7zM9,13H10V14H9zM11,13H12V14H11zM13,13H14V14H13zM14,13H15V14H14zM16,13H17V14H16zM17,13H18V14H17zM18,13H19V14H18zM22,13H23V14H22zM24,13H25V14H24zM6,14H7V15H6zM10,14H11V15H10zM11,14H12V15H11zM14,14H15V15H14zM15,14H16V15H15zM17,14H18V15H17zM19,14H20V15H19zM20,14H21V15H20zM21,14H22V15H21zM24,14H25V15H24zM4,15H5V16H4zM5,15H6V16H5zM7,15H8V16H7zM8,15H9V16H8zM9,15H10V16H9zM12,15H13V16H12zM20,15H21V16H20zM23,15H24V16H23zM24,15H25V16H24zM4,16H5V17H4zM8,16H9V17H8zM9,16H10V17H9zM10,16H11V17H10zM11,16H12V17H11zM13,16H14V17H13zM15,16H16V17H15zM17,16H18V17H17zM21,16H22V17H21zM22,16H23V17H22zM23,16H24V17H23zM12,17H13V18H12zM14,17H15V18H14zM15,17H16V18H15zM16,17H17V18H16zM21,17H22V18H21zM4,18H5V19H4zM5,18H6V19H5zM6,18H7V19H6zM7,18H8V19H7zM8,18H9V19H8zM9,18H10V19H9zM10,18H11V19H10zM16,18H17V19H16zM18,18H19V19H18zM22,18H23V19H22zM23,18H24V19H23zM4,19H5V20H4zM10,19H11V20H10zM12,19H13V20H12zM15,19H16V20H15zM16,19H17V20H16zM18,19H19V20H18zM19,19H20V20H19zM20,19H21V20H20zM23,19H24V20H23zM24,19H25V20H24zM4,20H5V21H4zM6,20H7V21H6zM7,20H8V21H7zM8,20H9V21H8zM10,20H11V21H10zM12,20H13V21H12zM14,20H15V21H14zM16,20H17V21H16zM17,20H18V21H17zM18,20H19V21H18zM19,20H20V21H19zM20,20H21V21H20zM23,20H24V21H23zM4,21H5V22H4zM6,21H7V22H6zM7,21H8V22H7zM8,21H9V22H8zM10,21H11V22H10zM12,21H13V22H12zM13,21H14V22H13zM14,21H15V22H14zM16,21H17V22H16zM17,21H18V22H17zM19,21H20V22H19zM20,21H21V22H20zM22,21H23V22H22zM4,22H5V23H4zM6,22H7V23H6zM7,22H8V23H7zM8,22H9V23H8zM10,22H11V23H10zM12,22H13V23H12zM13,22H14V23H13zM15,22H16V23H15zM21,22H22V23H21zM22,22H23V23H22zM4,23H5V24H4zM10,23H11V24H10zM13,23H14V24H13zM19,23H20V24H19zM20,23H21V24H20zM21,23H22V24H21zM24,23H25V24H24zM4,24H5V25H4zM5,24H6V25H5zM6,24H7V25H6zM7,24H8V25H7zM8,24H9V25H8zM9,24H10V25H9zM10,24H11V25H10zM12,24H13V25H12zM13,24H14V25H13zM14,24H15V25H14zM15,24H16V25H15zM19,24H20V25H19z"/></svg><p class="v2-qr-how" data-v2-qr-how>Quét bằng app ngân hàng.</p></div>
-          <p class="v2-qr-ph" data-v2-qr-ph hidden>Sẽ cập nhật</p>
-          <p class="v2-holder" data-v2-ph="holder"></p>
-          <p class="v2-bank" data-v2-ph="bank"></p>
-          <p class="v2-acct"><span class="v2-acct-num" data-v2-acct></span><button type="button" class="btn solid v2-copy" data-v2-copy>Chép số</button></p>
-          <p class="v2-copied" role="status" data-v2-copied>Đã chép</p>
-        </div>
-        <div class="v2-env-back" aria-hidden="true"></div>
-        <div class="v2-env-flap" aria-hidden="true"></div>
-        <div class="v2-env-front" aria-hidden="true"></div>
-        <button type="button" class="mono v2-seal" data-v2-open aria-expanded="false" aria-controls="v2-card-pb-a" aria-label="Mở phong bì mừng cưới"><b>C</b><b>T</b></button>
-      </div>
-      <button type="button" class="btn v2-more v2-close" data-v2-close hidden>Đóng phong bì</button>
-      </div>
-    </div>
-  </section>
-
   <section class="sheet" data-v2="pb-b">
     <div class="wrap">
       <div class="frame reveal">
@@ -1665,22 +1609,6 @@ body.v6-paused .v6-count .pg { animation-play-state: paused; }
       </div>
     </div>
   </section>
-
-  <section class="sheet" data-v2="lc-b">
-    <div class="wrap">
-      <div class="frame reveal">
-        <p class="kicker">Mọi người nhắn gửi</p>
-        <h2>Lời <em>chúc</em></h2>
-        <p class="v2-note">Lời chúc hiện sau khi cô dâu chú rể đọc</p>
-        <ul class="v2-wishes" data-v2-wishes></ul>
-        <p class="v2-wishes-msg" data-v2-wishes-msg hidden></p>
-        <button type="button" class="btn v2-more" data-v2-more hidden>Lời tiếp theo →</button>
-      </div>
-    </div>
-  </section>
-
-
-
 
   <section class="closing">
     <div class="closing-photo" aria-hidden="true"></div>
@@ -2293,14 +2221,6 @@ document.getElementById('env').dataset.hold = '1500';
   };
   var DRAFT = param('draft', '1') !== '0';
 
-  /* Ẩn phương án không chọn (mặc định a). */
-  ['lc', 'pb', 'dd'].forEach(function (part) {
-    var want = param(part, 'a');
-    Array.prototype.forEach.call(document.querySelectorAll('[data-v2^="' + part + '-"]'), function (sec) {
-      if (sec.getAttribute('data-v2') !== part + '-' + want) { sec.hidden = true; }
-    });
-  });
-
   /* G5: còn giữ chỗ thì ẨN CẢ MỤC PHONG BÌ khỏi DOM hiển thị (không chỉ ẩn QR/số). */
   if (DRAFT) {
     Array.prototype.forEach.call(document.querySelectorAll('[data-v2^="pb-"]'), function (sec) {
@@ -2361,9 +2281,9 @@ document.getElementById('env').dataset.hold = '1500';
       }, wishesMode === 'hang' ? 30000 : 250);
     });
   }
-  function wishItem(w, big) {
+  function wishItem(w) {
     var li = document.createElement('li');
-    li.className = 'v2-wish' + (big ? ' v2-wish-big' : '');
+    li.className = 'v2-wish';
     var q = document.createElement('blockquote');
     q.className = 'v2-wish-text';
     q.textContent = w.text;
@@ -2374,7 +2294,7 @@ document.getElementById('env').dataset.hold = '1500';
     li.appendChild(n);
     return li;
   }
-  function setupWishes(section, mode) {
+  function setupWishes(section) {
     var list = section.querySelector('[data-v2-wishes]');
     var msg = section.querySelector('[data-v2-wishes-msg]');
     var more = section.querySelector('[data-v2-more]');
@@ -2383,7 +2303,7 @@ document.getElementById('env').dataset.hold = '1500';
     retry.type = 'button';
     retry.className = 'btn v2-more';
     retry.textContent = 'Thử lại';
-    var items = [], shown = 0, idx = 0;
+    var items = [], shown = 0;
     function showMsg(text, withRetry) {
       msg.textContent = text;
       if (withRetry) { msg.appendChild(retry); }
@@ -2410,13 +2330,8 @@ document.getElementById('env').dataset.hold = '1500';
     }
     function render() {
       list.textContent = '';
-      if (mode === 'a') {
-        for (var i = 0; i < shown && i < items.length; i++) { list.appendChild(wishItem(items[i], false)); }
-        more.hidden = shown >= items.length;
-      } else {
-        if (items.length) { list.appendChild(wishItem(items[idx % items.length], true)); }
-        more.hidden = items.length <= 1;
-      }
+      for (var i = 0; i < shown && i < items.length; i++) { list.appendChild(wishItem(items[i])); }
+      more.hidden = shown >= items.length;
       addExpandButtons();
     }
     function load() {
@@ -2436,9 +2351,9 @@ document.getElementById('env').dataset.hold = '1500';
         list.removeAttribute('aria-busy');
         hideMsg();
         items = got.filter(function (w) { return w.approved !== false; });
-        shown = 0; idx = 0;
+        shown = 0;
         if (!items.length) { list.textContent = ''; showMsg('Hãy là người đầu tiên chia sẻ lời chúc.', false); return; }
-        shown = mode === 'a' ? Math.min(3, items.length) : 1;
+        shown = Math.min(3, items.length);
         render();
       }, function () {
         list.removeAttribute('aria-busy');
@@ -2448,16 +2363,13 @@ document.getElementById('env').dataset.hold = '1500';
       });
     }
     more.addEventListener('click', function () {
-      if (mode === 'a') { shown = Math.min(shown + 3, items.length); render(); }
-      else { idx = (idx + 1) % items.length; render(); }
+      shown = Math.min(shown + 3, items.length); render();
     });
     retry.addEventListener('click', load);
     load();
   }
   var lcA = document.querySelector('[data-v2="lc-a"]');
-  var lcB = document.querySelector('[data-v2="lc-b"]');
-  if (lcA) { setupWishes(lcA, 'a'); }
-  if (lcB) { setupWishes(lcB, 'b'); }
+  if (lcA) { setupWishes(lcA); }
 
   /* ---------- Phong bì ---------- */
   var HINT_CLOSED = 'Chạm vào con dấu để mở phong bì';
