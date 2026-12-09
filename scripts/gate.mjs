@@ -18,8 +18,13 @@
 //       (ngoại lệ: huy hiệu .mono làm sáp — medallion tròn, theo DESIGN.md).
 //   (d) Không tràn ngang ở 360/375/390/430/1280.
 //   (e) Mọi điều khiển mới (button/a/[role=button]/input/textarea) ≥ 44×44.
-//   (f) jsQR quét được QR sau khi mở phong bì ở 360 và 390 (chuỗi PLACEHOLDER-QR);
-//       ở chế độ draft (?draft=1) QR phải vắng khỏi DOM.
+//   (f) jsQR quét được QR sau khi mở phong bì ở 360 và 390 (trạng thái đủ
+//       giả lập: chuỗi TEST-QR-SAN-SANG-20261209); ở trạng thái rỗng (cấu hình
+//       WEDDING_INFO toàn null) CẢ MỤC phong bì phải vắng khỏi DOM hiển thị.
+//   (h) Hai trạng thái: không chuỗi giả nào hiển thị được (PLACEHOLDER-QR,
+//       0900 000 000, 0000000000, "Giữ Chỗ", tọa độ 0,0), không lỗi console,
+//       không tràn 360/390; rỗng ẩn đúng (phong bì, đường đi), đủ hiện đủ
+//       như bản chốt.
 //
 //   (g) Vòng 3 — bắt các lỗi vòng 2 đã lọt (gate PASS mà rubric TRƯỢT):
 //       (g1) phong bì đóng ≤45% viewport ở cả 5 khổ (kể cả 375×667);
@@ -32,6 +37,9 @@
 //   (g6) Vòng 4 — S11: khe mép dưới khung QR → đầu tên chủ TK ≤24px (đo sau khi mở
 //       phong bì @390). Dòng hướng dẫn QR nay nằm trong khung nên không chen giữa.
 //
+// Trạng thái đủ giả lập: server test thay WEDDING_INFO trong bộ nhớ khi URL có
+// ?filled=1 (file trên đĩa KHÔNG đổi — toàn null); QR test là ảnh
+// ~/workspace/loi-chuc-chot/san-sang-test-qr.png tại /__test-qr.png.
 // Font: Chromium trên VM không có internet (proxy chặn CONNECT). Gate phục vụ
 // font thật (Fontsource woff2, chỉ dùng lúc kiểm, KHÔNG commit vào repo) qua
 // route interception: mọi request fonts.googleapis.com/css2 được trả CSS
@@ -56,6 +64,15 @@ const jsQR = req('jsqr');
 const { PNG } = req('pngjs');
 
 const VARIANTS = ['lc-a', 'pb-b', 'dd-b'];
+const TEST_QR = path.join(os.homedir(), 'workspace', 'loi-chuc-chot', 'san-sang-test-qr.png');
+const FILLED = {
+  bank: 'Vietcombank', holder: 'DUONG NGOC CHAU', account: '0123456789',
+  qr: '/__test-qr.png', gate: 'Cổng chính — Võ Thị Liễu',
+  car: 'Bãi xe trong khuôn viên resort', bike: 'Nhà xe bên phải cổng chính',
+  phone: '0901234567', coords: '10.874512,106.724123',
+};
+const QR_EXPECT = 'TEST-QR-SAN-SANG-20261209';
+const BANNED_RENDERED = ['PLACEHOLDER-QR', '0900 000 000', '0900000000', '0000000000', 'Giữ Chỗ', '0,0'];
 const VIEWPORTS = [
   { w: 360, h: 740 }, { w: 375, h: 667 }, { w: 390, h: 844 },
   { w: 430, h: 932 }, { w: 1280, h: 800 },
@@ -85,11 +102,27 @@ function serve() {
   return new Promise((resolve) => {
     const server = http.createServer((rq, rs) => {
       try {
-        const url = decodeURIComponent(new URL(rq.url, 'http://x').pathname);
+        const u = new URL(rq.url, 'http://x');
+        const url = decodeURIComponent(u.pathname);
+        if (url === '/__test-qr.png') {
+          if (!fs.existsSync(TEST_QR)) { rs.writeHead(404); rs.end('nf'); return; }
+          rs.writeHead(200, { 'Content-Type': 'image/png' });
+          fs.createReadStream(TEST_QR).pipe(rs);
+          return;
+        }
         let file;
         if (url.startsWith('/__fonts/')) file = path.join(FONTS, path.basename(url));
         else file = path.join(REPO, url === '/' ? 'thu.html' : url);
         if (!fs.existsSync(file) || fs.statSync(file).isDirectory()) { rs.writeHead(404); rs.end('nf'); return; }
+        if (u.searchParams.get('filled') === '1' && path.basename(file) === 'thu.html') {
+          let html = fs.readFileSync(file, 'utf8');
+          for (const [k, v] of Object.entries(FILLED)) {
+            html = html.replace(new RegExp(`(\\b${k}\\s*:\\s*)(null|'[^']*')`), `$1'${v}'`);
+          }
+          rs.writeHead(200, { 'Content-Type': 'text/html' });
+          rs.end(html);
+          return;
+        }
         rs.writeHead(200, { 'Content-Type': MIME[path.extname(file)] || 'application/octet-stream' });
         fs.createReadStream(file).pipe(rs);
       } catch { rs.writeHead(500); rs.end('err'); }
@@ -103,18 +136,30 @@ function checkA() {
   const leftover = ['data-v2="lc-b"', 'data-v2="pb-a"', 'data-v2="dd-a"',
     "param('lc'", "param('pb'", "param('dd'", '?lc=', '?pb=', '?dd=']
     .filter((m) => html.includes(m));
-  return { pass: leftover.length === 0, leftover };
+  const banned = ['PLACEHOLDER-QR', '0900 000 000', '0900000000', '0000000000', 'Giữ Chỗ']
+    .filter((m) => html.includes(m));
+  return { pass: leftover.length === 0 && banned.length === 0, leftover, banned };
 }
 
 async function runVariant(browser, port, variant) {
   const res = { variant, checks: {} };
   const params = new URLSearchParams();
   const part = variant.slice(0, 2), ab = variant.slice(3);
-  params.set('draft', '0'); // mặc định draft BẬT, gate quét QR phải tắt draft
+  params.set('filled', '1'); // trạng thái đủ giả lập (server thay config trong bộ nhớ)
   const chromePath = fs.existsSync(path.join(os.homedir(), '.cache/ms-playwright/chromium-1243/chrome-linux64/chrome'))
     ? path.join(os.homedir(), '.cache/ms-playwright/chromium-1243/chrome-linux64/chrome') : undefined;
   const ctx = await browser.newContext({ viewport: { width: 390, height: 844 } });
   const page = await ctx.newPage();
+  const pageErrors = [];
+  page.on('pageerror', (e) => pageErrors.push(String((e && e.message) || e)));
+  page.on('console', (m) => { if (m.type() === 'error' && !/Failed to load resource|net::ERR/.test(m.text())) pageErrors.push(m.text()); });
+  async function renderedScan() {
+    return page.evaluate((banned) => {
+      const text = document.body ? document.body.innerText : '';
+      const attrs = [...document.querySelectorAll('[href],[src]')].map((el) => (el.getAttribute('href') || '') + ' ' + (el.getAttribute('src') || '')).join(' ');
+      return banned.filter((b) => (text + '\n' + attrs).includes(b));
+    }, BANNED_RENDERED);
+  }
   let fontReqFail = 0;
   page.on('requestfailed', (r) => { if (/fonts\.(googleapis|gstatic)\.com/.test(r.url())) fontReqFail++; });
   await page.route('**/fonts.googleapis.com/**', (route) => route.fulfill({ status: 200, contentType: 'text/css', body: fontCss(`http://127.0.0.1:${port}`) }));
@@ -280,7 +325,7 @@ async function runVariant(browser, port, variant) {
   // của phương án đang kiểm, @390 (viewport 844, trần 1266px).
   {
     const pbAb = 'b';
-    const gapParams = new URLSearchParams({ draft: '0', wishes: 'long' });
+    const gapParams = new URLSearchParams({ filled: '1', wishes: 'long' });
     await page.goto(`http://127.0.0.1:${port}/thu.html?${gapParams}`, { waitUntil: 'load', timeout: 60000 });
     try { await page.waitForSelector('#env.gone', { timeout: 20000 }); } catch { /* */ }
     await page.waitForTimeout(1500);
@@ -364,15 +409,14 @@ async function runVariant(browser, port, variant) {
       const code = jsQR(new Uint8ClampedArray(png.data), png.width, png.height);
       qr['w' + w] = code ? code.data : null;
     }
-    res.checks.f_jsqr = { pass: qr.w360 === 'PLACEHOLDER-QR' && qr.w390 === 'PLACEHOLDER-QR', qr };
-    // draft: QR phải vắng
-    const draftParams = new URLSearchParams(params);
-    draftParams.set('draft', '1');
-    await page.goto(`http://127.0.0.1:${port}/thu.html?${draftParams}`, { waitUntil: 'load', timeout: 60000 });
+    res.checks.f_jsqr = { pass: qr.w360 === QR_EXPECT && qr.w390 === QR_EXPECT, qr, expect: QR_EXPECT };
+    // trạng thái rỗng: cấu hình toàn null (không ?filled=1) — phong bì +
+    // đường đi ẩn, dòng báo hiện, không chuỗi giả, không lỗi console, không tràn.
+    const emptyParams = new URLSearchParams({ wishes: '3' });
+    await page.goto(`http://127.0.0.1:${port}/thu.html?${emptyParams}`, { waitUntil: 'load', timeout: 60000 });
     try { await page.waitForSelector('#env.gone', { timeout: 20000 }); } catch { /* */ }
     await page.waitForTimeout(1200);
-    // G5: ở draft thì CẢ MỤC phong bì phải vắng khỏi DOM/hiển thị, không chỉ QR vắng.
-    const draftQr = await page.evaluate((s) => {
+    const emptyPb = await page.evaluate((s) => {
       const root = document.querySelector(s);
       if (!root) return 'no-section';
       if (root.hidden || root.offsetParent === null) return 'section-hidden';
@@ -383,34 +427,48 @@ async function runVariant(browser, port, variant) {
       const qcs = getComputedStyle(q);
       return (qcs.display === 'none' || qcs.visibility === 'hidden' || q.offsetParent === null) ? 'qr-hidden' : 'VISIBLE';
     }, scope);
-    res.checks.f_draft = { pass: draftQr === 'section-hidden', state: draftQr };
-    // Follow-up 1: draft=1 hiện đúng 1 dòng báo trung lập (khôi phục 3 dòng JS
-    // 681d829 xoá nhầm); draft=0 không hiện dòng nào.
-    const draftNote = await page.evaluate(() => {
+    res.checks.f_empty_pb = { pass: emptyPb === 'section-hidden', state: emptyPb };
+    const emptyNote = await page.evaluate(() => {
       const notes = [...document.querySelectorAll('[data-v2-draft-note]')];
       const vis = notes.filter((n) => !n.hidden && n.offsetParent !== null);
       return { count: notes.length, visible: vis.length, text: vis[0] ? vis[0].textContent.trim() : null };
     });
-    res.checks.f_draft_note = {
-      pass: draftNote.count === 1 && draftNote.visible === 1 && draftNote.text === 'Thông tin sẽ được cập nhật sau.',
-      ...draftNote,
+    res.checks.f_empty_note = {
+      pass: emptyNote.count === 1 && emptyNote.visible === 1 && emptyNote.text === 'Thông tin sẽ được cập nhật sau.',
+      ...emptyNote,
     };
-    const nodraftParams = new URLSearchParams(params);
-    nodraftParams.set('draft', '0');
-    await page.goto(`http://127.0.0.1:${port}/thu.html?${nodraftParams}`, { waitUntil: 'load', timeout: 60000 });
+    const emptyDd = await page.evaluate(() => {
+      const sec = document.querySelector('[data-v2="dd-b"]');
+      if (!sec) return 'no-section';
+      return (sec.hidden || sec.offsetParent === null) ? 'section-hidden' : 'VISIBLE';
+    });
+    res.checks.f_empty_dd = { pass: emptyDd === 'section-hidden', state: emptyDd };
+    const emptyScan = await renderedScan();
+    const emptyErrs = pageErrors.splice(0);
+    const emptyOv = [];
+    for (const w of [360, 390]) {
+      await page.setViewportSize({ width: w, height: 844 });
+      await page.waitForTimeout(500);
+      const ov = await page.evaluate(() => ({ sw: document.documentElement.scrollWidth, iw: window.innerWidth }));
+      if (ov.sw > ov.iw) emptyOv.push({ vp: w, ...ov });
+    }
+    res.checks.h_empty = { pass: emptyScan.length === 0 && emptyErrs.length === 0 && emptyOv.length === 0, fake: emptyScan, errors: emptyErrs.slice(0, 5), overflow: emptyOv };
+    // quay lại trạng thái đủ để kiểm tiếp (dòng báo phải tắt)
+    await page.goto(`http://127.0.0.1:${port}/thu.html?${params}`, { waitUntil: 'load', timeout: 60000 });
     try { await page.waitForSelector('#env.gone', { timeout: 20000 }); } catch { /* */ }
     await page.waitForTimeout(1200);
-    const nodraftNote = await page.evaluate(() => {
+    const filledNote = await page.evaluate(() => {
       const notes = [...document.querySelectorAll('[data-v2-draft-note]')];
       return notes.filter((n) => !n.hidden && n.offsetParent !== null).length;
     });
-    res.checks.f_draft_note_off = { pass: nodraftNote === 0, visible: nodraftNote };
+    res.checks.f_filled_note_off = { pass: filledNote === 0, visible: filledNote };
+    const filledScan = await renderedScan();
+    res.checks.h_filled = { pass: filledScan.length === 0, fake: filledScan };
     // Follow-up 4: nút "Đóng phong bì" @360 phải trọn trong viewport sau khi
     // mở, 8/8 lượt (trước: 3/8 lượt settled bottom 804/740). Mở/đóng lại
     // trong cùng trang để bắt flake do vị trí cuộn ban đầu khác nhau.
     {
       const closeParams = new URLSearchParams(params);
-      closeParams.set('draft', '0');
       await page.goto(`http://127.0.0.1:${port}/thu.html?${closeParams}`, { waitUntil: 'load', timeout: 60000 });
       try { await page.waitForSelector('#env.gone', { timeout: 20000 }); } catch { /* */ }
       await page.waitForTimeout(1500);
@@ -449,7 +507,7 @@ async function runVariant(browser, port, variant) {
   // @390, trên trang chuẩn lc-a + phong bì của phương án đang kiểm).
   {
     const pbAb = 'b';
-    const qrParams = new URLSearchParams({ draft: '0', wishes: '3' });
+    const qrParams = new URLSearchParams({ filled: '1', wishes: '3' });
     await page.goto(`http://127.0.0.1:${port}/thu.html?${qrParams}`, { waitUntil: 'load', timeout: 60000 });
     try { await page.waitForSelector('#env.gone', { timeout: 20000 }); } catch { /* */ }
     await page.waitForTimeout(1500);
@@ -476,16 +534,16 @@ async function runVariant(browser, port, variant) {
     // làm svg tụt còn 238px ở vài lượt trước). Đo 3 lần liên tiếp.
     const qrSlack = await page.evaluate((s) => {
       const qr = document.querySelector(s + ' [data-v2-qr]');
-      const svg = document.querySelector(s + ' [data-v2-qr] svg');
-      if (!qr || !svg) return null;
+      const img = document.querySelector(s + ' [data-v2-qr] img');
+      if (!qr || !img) return null;
       const cs = getComputedStyle(qr);
       const avail = qr.getBoundingClientRect().width
         - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight)
         - parseFloat(cs.borderLeftWidth) - parseFloat(cs.borderRightWidth);
-      return { svgW: Math.round(svg.getBoundingClientRect().width * 10) / 10, avail: Math.round(avail * 10) / 10, slack: Math.round((avail - svg.getBoundingClientRect().width) * 10) / 10 };
+      return { imgW: Math.round(img.getBoundingClientRect().width * 10) / 10, avail: Math.round(avail * 10) / 10, slack: Math.round((avail - img.getBoundingClientRect().width) * 10) / 10 };
     }, scopeQr);
-    const qrSlackOk = qrSlack !== null && qrSlack.svgW >= 240 && qrSlack.slack >= 2;
-    res.checks.g_qr_svg_slack = { pass: qrSlackOk, ...qrSlack, needSvg: 240, needSlack: 2 };
+    const qrSlackOk = qrSlack !== null && qrSlack.imgW >= 240 && qrSlack.slack >= 2;
+    res.checks.g_qr_img_slack = { pass: qrSlackOk, ...qrSlack, needImg: 240, needSlack: 2 };
   }
   await ctx.close();
   return res;
@@ -499,7 +557,7 @@ for (const f of ['cg500-vi.woff2', 'cg500-la.woff2', 'cg600-vi.woff2', 'cg600-la
 }
 
 const a = checkA();
-console.log(`(a) chốt: leftover=${JSON.stringify(a.leftover)} -> ${a.pass ? 'PASS' : 'FAIL'}`);
+console.log(`(a) chốt: leftover=${JSON.stringify(a.leftover)} banned=${JSON.stringify(a.banned)} -> ${a.pass ? 'PASS' : 'FAIL'}`);
 if (!a.pass) { console.error('DỪNG: còn dấu vết phương án không chọn.'); process.exit(1); }
 
 const { server, port } = await serve();

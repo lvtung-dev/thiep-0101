@@ -1153,14 +1153,12 @@ body.v6-paused .v6-count .pg { animation-play-state: paused; }
 [data-v2] .v2-seal{position:absolute;left:50%;bottom:158px;z-index:4;width:64px;height:64px;padding:0;margin:0;transform:translateX(-50%);border-radius:50%;border:1px solid var(--gold-2);background:var(--wine);color:var(--gold-3);font-size:26px;cursor:pointer;box-shadow:inset 0 0 0 3px var(--wine),inset 0 0 0 4px var(--gold-2);transition:opacity .4s var(--soft),transform .4s var(--soft),visibility 0s .4s;}
 [data-v2] .v2-env.open .v2-seal{opacity:0;transform:translateX(-50%) scale(.6);visibility:hidden;pointer-events:none;}
 [data-v2] .v2-qr{margin:0 auto;width:238px;max-width:100%;padding:4px;border:1px solid var(--gold-2);border-radius:2px;background:var(--card);}
-[data-v2] .v2-qr svg{display:block;width:220px;height:220px;max-width:100%;margin:0 auto;}
+[data-v2] .v2-qr img{display:block;width:220px;height:220px;max-width:100%;margin:0 auto;}
 @media (min-width:390px){
   [data-v2] .v2-qr{width:258px;}
-  [data-v2] .v2-qr svg{width:240px;height:240px;}
+  [data-v2] .v2-qr img{width:240px;height:240px;}
 }
-[data-v2] .v2-qr svg path{fill:var(--ink);}
 [data-v2] .v2-qr-how{margin:4px 0 0;font:italic 500 var(--fs-md)/1.4 var(--serif);color:var(--ink);opacity:.75;}
-[data-v2] .v2-qr-ph{margin:0;font:italic 500 var(--fs-md)/1.5 var(--serif);color:var(--ink);opacity:.75;}
 [data-v2] .v2-holder{margin:2px 0 0;font:500 22px/1.3 var(--serif);color:var(--ink);}
 [data-v2] .v2-bank{margin:0;font:italic 500 var(--fs-md)/1.4 var(--serif);color:var(--ink);opacity:.75;}
 [data-v2] .v2-acct{margin:6px 0 0;display:flex;align-items:center;justify-content:center;gap:8px;min-height:44px;}
@@ -1174,7 +1172,7 @@ body.v6-paused .v6-count .pg { animation-play-state: paused; }
 [data-v2="pb-b"] .frame{padding-top:40px;}
 /* đường đi — thu padding khung để .frame ≤506px @390 (DD-B 530→490) */
 [data-v2="dd-b"] .frame{padding-top:40px;padding-bottom:24px;padding-left:28px;}
-/* dòng báo trung lập khi draft bật (ngoài mục phong bì): không nhắc mừng cưới/quà/tiền */
+/* dòng báo trung lập khi chưa có QR thật (ngoài mục phong bì): không nhắc mừng cưới/quà/tiền */
 .v2-draft-note{margin:36px auto 8px;padding:0 28px;text-align:center;font:italic 500 var(--fs-md)/1.5 var(--serif);color:var(--gold-3);}
 [data-v2] .v2-dir{margin-top:26px;width:100%;}
 /* đường đi — các bước (DD-B): nhãn + giá trị chung 1 dòng */
@@ -1201,7 +1199,7 @@ body.v6-paused .v6-count .pg { animation-play-state: paused; }
   [data-v2] .v2-env,[data-v2] .v2-env-card,[data-v2] .v2-env-flap,[data-v2] .v2-seal{transition:none !important;}
 }
 /* Khổ hẹp (≤389px): phong bì mở thấp hơn 24px để nút đóng trọn trong viewport @360;
-   thẻ trượt ít hơn cho khớp; card hẹp lề để QR svg vẫn đủ 220px trong .frame @360. */
+   thẻ trượt ít hơn cho khớp; card hẹp lề để QR vẫn đủ 220px trong .frame @360. */
 @media (max-width:389px){
   [data-v2] .v2-env.open{height:596px;}
   [data-v2] .v2-env.open .v2-env-card{transform:translateY(-134px);}
@@ -1472,10 +1470,10 @@ body.v6-paused .v6-count .pg { animation-play-state: paused; }
         <p class="kicker">Đường đi</p>
         <h2>Đường đi <em>&amp; gửi xe</em></h2>
         <ol class="v2-steps">
-          <li class="v2-step"><span class="v2-step-n">01</span><span class="v2-step-l">Cổng</span><p class="v2-step-v" data-draft data-v2-ph="gate"></p></li>
-          <li class="v2-step"><span class="v2-step-n">02</span><span class="v2-step-l">Ô tô</span><p class="v2-step-v" data-draft data-v2-ph="car"></p></li>
-          <li class="v2-step"><span class="v2-step-n">03</span><span class="v2-step-l">Xe máy</span><p class="v2-step-v" data-draft data-v2-ph="bike"></p></li>
-          <li class="v2-step"><span class="v2-step-n">04</span><span class="v2-step-l">Gọi</span><p class="v2-step-v" data-draft><a data-v2-ph="phone" href="tel:0900000000">0900 000 000</a></p></li>
+          <li class="v2-step"><span class="v2-step-n">01</span><span class="v2-step-l">Cổng</span><p class="v2-step-v" data-v2-ph="gate"></p></li>
+          <li class="v2-step"><span class="v2-step-n">02</span><span class="v2-step-l">Ô tô</span><p class="v2-step-v" data-v2-ph="car"></p></li>
+          <li class="v2-step"><span class="v2-step-n">03</span><span class="v2-step-l">Xe máy</span><p class="v2-step-v" data-v2-ph="bike"></p></li>
+          <li class="v2-step"><span class="v2-step-n">04</span><span class="v2-step-l">Gọi</span><p class="v2-step-v"><a data-v2-ph="phone"></a></p></li>
         </ol>
         <a class="btn solid v2-dir" data-v2-dir target="_blank" rel="noopener">Chỉ đường</a>
       </div>
@@ -1576,8 +1574,7 @@ body.v6-paused .v6-count .pg { animation-play-state: paused; }
         <p class="v2-lead" data-v2-hint>Chạm vào con dấu để mở phong bì</p>
         <div class="v2-env" data-v2-env>
           <div class="v2-env-card" id="v2-card-pb-b" data-v2-card aria-hidden="true">
-            <div class="v2-qr" data-v2-qr><svg viewBox="0 0 29 29" shape-rendering="crispEdges" role="img" aria-label="Mã QR mừng cưới" xmlns="http://www.w3.org/2000/svg"><path d="M4,4H5V5H4zM5,4H6V5H5zM6,4H7V5H6zM7,4H8V5H7zM8,4H9V5H8zM9,4H10V5H9zM10,4H11V5H10zM14,4H15V5H14zM15,4H16V5H15zM16,4H17V5H16zM18,4H19V5H18zM19,4H20V5H19zM20,4H21V5H20zM21,4H22V5H21zM22,4H23V5H22zM23,4H24V5H23zM24,4H25V5H24zM4,5H5V6H4zM10,5H11V6H10zM14,5H15V6H14zM15,5H16V6H15zM18,5H19V6H18zM24,5H25V6H24zM4,6H5V7H4zM6,6H7V7H6zM7,6H8V7H7zM8,6H9V7H8zM10,6H11V7H10zM12,6H13V7H12zM13,6H14V7H13zM16,6H17V7H16zM18,6H19V7H18zM20,6H21V7H20zM21,6H22V7H21zM22,6H23V7H22zM24,6H25V7H24zM4,7H5V8H4zM6,7H7V8H6zM7,7H8V8H7zM8,7H9V8H8zM10,7H11V8H10zM12,7H13V8H12zM13,7H14V8H13zM14,7H15V8H14zM15,7H16V8H15zM18,7H19V8H18zM20,7H21V8H20zM21,7H22V8H21zM22,7H23V8H22zM24,7H25V8H24zM4,8H5V9H4zM6,8H7V9H6zM7,8H8V9H7zM8,8H9V9H8zM10,8H11V9H10zM12,8H13V9H12zM14,8H15V9H14zM15,8H16V9H15zM16,8H17V9H16zM18,8H19V9H18zM20,8H21V9H20zM21,8H22V9H21zM22,8H23V9H22zM24,8H25V9H24zM4,9H5V10H4zM10,9H11V10H10zM12,9H13V10H12zM13,9H14V10H13zM14,9H15V10H14zM16,9H17V10H16zM18,9H19V10H18zM24,9H25V10H24zM4,10H5V11H4zM5,10H6V11H5zM6,10H7V11H6zM7,10H8V11H7zM8,10H9V11H8zM9,10H10V11H9zM10,10H11V11H10zM12,10H13V11H12zM14,10H15V11H14zM16,10H17V11H16zM18,10H19V11H18zM19,10H20V11H19zM20,10H21V11H20zM21,10H22V11H21zM22,10H23V11H22zM23,10H24V11H23zM24,10H25V11H24zM12,11H13V12H12zM13,11H14V12H13zM15,11H16V12H15zM16,11H17V12H16zM4,12H5V13H4zM6,12H7V13H6zM7,12H8V13H7zM8,12H9V13H8zM9,12H10V13H9zM10,12H11V13H10zM14,12H15V13H14zM16,12H17V13H16zM18,12H19V13H18zM19,12H20V13H19zM20,12H21V13H20zM21,12H22V13H21zM22,12H23V13H22zM5,13H6V14H5zM7,13H8V14H7zM9,13H10V14H9zM11,13H12V14H11zM13,13H14V14H13zM14,13H15V14H14zM16,13H17V14H16zM17,13H18V14H17zM18,13H19V14H18zM22,13H23V14H22zM24,13H25V14H24zM6,14H7V15H6zM10,14H11V15H10zM11,14H12V15H11zM14,14H15V15H14zM15,14H16V15H15zM17,14H18V15H17zM19,14H20V15H19zM20,14H21V15H20zM21,14H22V15H21zM24,14H25V15H24zM4,15H5V16H4zM5,15H6V16H5zM7,15H8V16H7zM8,15H9V16H8zM9,15H10V16H9zM12,15H13V16H12zM20,15H21V16H20zM23,15H24V16H23zM24,15H25V16H24zM4,16H5V17H4zM8,16H9V17H8zM9,16H10V17H9zM10,16H11V17H10zM11,16H12V17H11zM13,16H14V17H13zM15,16H16V17H15zM17,16H18V17H17zM21,16H22V17H21zM22,16H23V17H22zM23,16H24V17H23zM12,17H13V18H12zM14,17H15V18H14zM15,17H16V18H15zM16,17H17V18H16zM21,17H22V18H21zM4,18H5V19H4zM5,18H6V19H5zM6,18H7V19H6zM7,18H8V19H7zM8,18H9V19H8zM9,18H10V19H9zM10,18H11V19H10zM16,18H17V19H16zM18,18H19V19H18zM22,18H23V19H22zM23,18H24V19H23zM4,19H5V20H4zM10,19H11V20H10zM12,19H13V20H12zM15,19H16V20H15zM16,19H17V20H16zM18,19H19V20H18zM19,19H20V20H19zM20,19H21V20H20zM23,19H24V20H23zM24,19H25V20H24zM4,20H5V21H4zM6,20H7V21H6zM7,20H8V21H7zM8,20H9V21H8zM10,20H11V21H10zM12,20H13V21H12zM14,20H15V21H14zM16,20H17V21H16zM17,20H18V21H17zM18,20H19V21H18zM19,20H20V21H19zM20,20H21V21H20zM23,20H24V21H23zM4,21H5V22H4zM6,21H7V22H6zM7,21H8V22H7zM8,21H9V22H8zM10,21H11V22H10zM12,21H13V22H12zM13,21H14V22H13zM14,21H15V22H14zM16,21H17V22H16zM17,21H18V22H17zM19,21H20V22H19zM20,21H21V22H20zM22,21H23V22H22zM4,22H5V23H4zM6,22H7V23H6zM7,22H8V23H7zM8,22H9V23H8zM10,22H11V23H10zM12,22H13V23H12zM13,22H14V23H13zM15,22H16V23H15zM21,22H22V23H21zM22,22H23V23H22zM4,23H5V24H4zM10,23H11V24H10zM13,23H14V24H13zM19,23H20V24H19zM20,23H21V24H20zM21,23H22V24H21zM24,23H25V24H24zM4,24H5V25H4zM5,24H6V25H5zM6,24H7V25H6zM7,24H8V25H7zM8,24H9V25H8zM9,24H10V25H9zM10,24H11V25H10zM12,24H13V25H12zM13,24H14V25H13zM14,24H15V25H14zM15,24H16V25H15zM19,24H20V25H19z"/></svg><p class="v2-qr-how" data-v2-qr-how>Quét bằng app ngân hàng.</p></div>
-            <p class="v2-qr-ph" data-v2-qr-ph hidden>Sẽ cập nhật</p>
+            <div class="v2-qr" data-v2-qr><img data-v2-qr-img src="" alt="Mã QR mừng cưới" width="240" height="240" hidden><p class="v2-qr-how" data-v2-qr-how>Quét bằng app ngân hàng.</p></div>
             <p class="v2-holder" data-v2-ph="holder"></p>
             <p class="v2-bank" data-v2-ph="bank"></p>
             <p class="v2-acct"><span class="v2-acct-num" data-v2-acct></span><button type="button" class="btn solid v2-copy" data-v2-copy>Chép số</button></p>
@@ -1593,7 +1590,7 @@ body.v6-paused .v6-count .pg { animation-play-state: paused; }
     </div>
   </section>
 
-  <!-- Dòng báo trung lập khi draft bật (ngoài mục phong bì): chỉ hiện khi chưa có thông tin, không nhắc mừng cưới/quà/tiền. -->
+  <!-- Dòng báo trung lập khi chưa có QR thật (ngoài mục phong bì): chỉ hiện khi chưa có thông tin, không nhắc mừng cưới/quà/tiền. -->
   <p class="v2-draft-note" data-v2-draft-note hidden>Thông tin sẽ được cập nhật sau.</p>
 
 
@@ -2206,44 +2203,77 @@ document.getElementById('env').dataset.hold = '1500';
 (function () {
   'use strict';
   var params = new URLSearchParams(location.search);
-  function param(name, def) { var v = params.get(name); return v === null ? def : v; }
 
-  /* Chỗ giữ chỗ — toàn giá trị giả. QR và số TK thật chỉ hiện khi draft=0. */
-  var PLACEHOLDERS = {
-    bank: 'Ngân hàng Giữ Chỗ',
-    holder: 'Tên Giữ Chỗ',
-    account: '0000000000',
-    gate: 'Cổng chính — Võ Thị Liễu',
-    car: 'Bãi xe trong khuôn viên resort',
-    bike: 'Nhà xe bên phải cổng chính',
-    phone: '0900 000 000',
-    coords: '0,0' /* tọa độ giữ chỗ — thay bằng tọa độ cổng thật trước khi giao; S13/S14 vẫn 0 tới lúc đó */
+  /* ĐIỀN SỐ THẬT TẠI ĐÂY — mọi chỗ giữ chỗ gom về một hằng số, chưa có = null.
+     Cách điền xem dien-so-that.md. QR phải là ảnh (vd 'img/qr.png'), không phải chuỗi VietQR. */
+  var WEDDING_INFO = {
+    bank: null,
+    holder: null,
+    account: null,
+    qr: null,
+    gate: null,
+    car: null,
+    bike: null,
+    phone: null,
+    coords: null
   };
-  var DRAFT = param('draft', '1') !== '0';
 
-  /* G5: còn giữ chỗ thì ẨN CẢ MỤC PHONG BÌ khỏi DOM hiển thị (không chỉ ẩn QR/số). */
-  if (DRAFT) {
-    Array.prototype.forEach.call(document.querySelectorAll('[data-v2^="pb-"]'), function (sec) {
-      sec.hidden = true;
-    });
-    /* Vòng 3: mục phong bì biến mất thì để lại một dòng báo trung lập đúng chỗ đó. */
-    var draftNote = document.querySelector('[data-v2-draft-note]');
-    if (draftNote) { draftNote.hidden = false; }
+  function infoVal(key) {
+    var v = WEDDING_INFO[key];
+    if (typeof v !== 'string') { return null; }
+    v = v.trim();
+    if (!v) { return null; }
+    if (key === 'coords' && /^(0+(\.0+)?\s*,\s*0+(\.0+)?)$/.test(v)) { return null; }
+    if ((key === 'account' || key === 'phone') && /^0+$/.test(v.replace(/[^0-9]/g, ''))) { return null; }
+    return v;
+  }
+  function qrSrc() {
+    var v = infoVal('qr');
+    if (!v) { return null; }
+    if (/^(data:image\/|https?:\/\/)/i.test(v)) { return v; }
+    if (/^[^?#\s]+\.(png|jpg|jpeg|svg|webp)(\?.*)?$/i.test(v)) { return v; }
+    return null;
+  }
+  function fmtPhone(digits) {
+    var d = digits.replace(/[^0-9]/g, '');
+    if (d.length === 10) { return d.slice(0, 4) + ' ' + d.slice(4, 7) + ' ' + d.slice(7); }
+    return digits;
   }
 
-  /* Điền giá trị giữ chỗ (đường đi, tên NH, chủ TK). SĐT thành link tel: (giữ số giữ chỗ). */
+  /* Phong bì chỉ hiện khi có QR thật; chưa có thì ẩn cả mục + hiện dòng báo trung lập. */
+  var HAS_QR = qrSrc() !== null;
+  var pbSec = document.querySelector('[data-v2="pb-b"]');
+  if (pbSec) { pbSec.hidden = !HAS_QR; }
+  var draftNote = document.querySelector('[data-v2-draft-note]');
+  if (draftNote) { draftNote.hidden = HAS_QR; }
+
+  /* Điền giá trị thật; mục nào thiếu thì ẩn gọn (bước đường đi, tên NH/chủ TK),
+     riêng số TK thiếu thì ghi "Sẽ cập nhật" và ẩn nút chép. */
   Array.prototype.forEach.call(document.querySelectorAll('[data-v2-ph]'), function (el) {
     var key = el.getAttribute('data-v2-ph');
-    if (PLACEHOLDERS[key]) {
-      el.textContent = PLACEHOLDERS[key];
-      if (key === 'phone' && el.tagName === 'A') { el.href = 'tel:' + PLACEHOLDERS.phone.replace(/[^0-9+]/g, ''); }
+    var v = infoVal(key);
+    if (key === 'phone') {
+      if (!v) { var li = el.closest('li'); if (li) { li.hidden = true; } return; }
+      el.textContent = fmtPhone(v);
+      if (el.tagName === 'A') { el.href = 'tel:' + v.replace(/[^0-9+]/g, ''); }
+      return;
     }
+    if (!v) {
+      if (key === 'holder' || key === 'bank') { el.hidden = true; }
+      else { var li2 = el.closest('li'); if (li2) { li2.hidden = true; } }
+      return;
+    }
+    el.textContent = v;
   });
 
-  /* S14: link chỉ đường theo khuôn maps/dir với tọa độ giữ chỗ (ghi đè link search cũ của JS gốc). */
+  /* Nút chỉ đường theo tọa độ thật; chưa có tọa độ thì ẩn nút, giữ chữ địa chỉ ở mục Địa điểm. */
+  var coordsVal = infoVal('coords');
   Array.prototype.forEach.call(document.querySelectorAll('[data-v2-dir]'), function (a) {
-    a.href = 'https://www.google.com/maps/dir/?api=1&destination=' + encodeURIComponent(PLACEHOLDERS.coords);
+    if (!coordsVal) { a.hidden = true; return; }
+    a.href = 'https://www.google.com/maps/dir/?api=1&destination=' + encodeURIComponent(coordsVal);
   });
+  var ddSec = document.querySelector('[data-v2="dd-b"]');
+  if (ddSec && !coordsVal && !ddSec.querySelector('.v2-step:not([hidden])')) { ddSec.hidden = true; }
 
   /* ---------- Lời chúc: API thật; dữ liệu giả dưới đây CHỈ dùng khi có ?wishes= để demo/chụp ảnh ---------- */
   var WISHES_API = 'https://staging1.api.miniai.vn/api/wedding-rsvp/wishes?invitationSlug=chau-truc';
@@ -2413,7 +2443,7 @@ document.getElementById('env').dataset.hold = '1500';
     if (btn) { btn.setAttribute('aria-expanded', 'true'); btn.tabIndex = -1; /* con dấu đã mờ: vẫn nhận click (nút mở chỉ mở, không đóng) nhưng rời khỏi tab-order */ }
     if (card) { card.removeAttribute('aria-hidden'); }
     if (closeBtn) { closeBtn.hidden = false; }
-    if (hint) { hint.textContent = HINT_OPEN; }
+    if (hint) { hint.textContent = infoVal('account') ? HINT_OPEN : 'Quét mã QR bằng app ngân hàng'; }
     if (card) {
       var scrolled = false;
       /* Đo lại sau khi cuộn: 5/44 lượt mở lại nhanh nút đóng vẫn settle ở
@@ -2476,24 +2506,20 @@ document.getElementById('env').dataset.hold = '1500';
     var closeBtn = closeBtnOf(env);
     var copyBtn = env.querySelector('[data-v2-copy]');
     var copied = env.querySelector('[data-v2-copied]');
-    var qr = env.querySelector('[data-v2-qr]');
-    var qrPh = env.querySelector('[data-v2-qr-ph]');
+    var qrImg = env.querySelector('[data-v2-qr-img]');
     var qrHow = env.querySelector('[data-v2-qr-how]');
     var acct = env.querySelector('[data-v2-acct]');
-    if (DRAFT) {
-      if (qr) { qr.hidden = true; }
-      if (qrPh) { qrPh.hidden = false; }
-      if (qrHow) { qrHow.hidden = true; }
-      if (acct) { acct.textContent = 'Sẽ cập nhật'; }
-      if (copyBtn) { copyBtn.hidden = true; }
-    } else {
-      if (acct) { acct.textContent = PLACEHOLDERS.account; }
-    }
+    var src = qrSrc();
+    if (qrImg && src) { qrImg.src = src; qrImg.hidden = false; }
+    if (qrHow) { qrHow.hidden = !src; }
+    var acctVal = infoVal('account');
+    if (acct) { acct.textContent = acctVal || 'Sẽ cập nhật'; }
+    if (copyBtn) { copyBtn.hidden = !acctVal; }
     if (btn) { btn.addEventListener('click', function () { openEnv(env); }); }
     if (closeBtn) { closeBtn.addEventListener('click', function () { closeEnv(env); }); }
     if (copyBtn) {
       copyBtn.addEventListener('click', function () {
-        var text = PLACEHOLDERS.account;
+        var text = infoVal('account') || '';
         var done = function () {
           if (copied) { copied.style.visibility = 'visible'; }
           copyBtn.textContent = 'Đã chép';
