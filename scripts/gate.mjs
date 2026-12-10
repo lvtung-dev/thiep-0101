@@ -320,9 +320,8 @@ async function runVariant(browser, port, variant) {
     res.checks.g_dir_frame = { pass: fh <= 506, frameH: fh, limit: 506 };
   }
 
-  // (g5) S8(a): khe RSVP→phong bì ≤1,5 viewport ở mặc định VÀ trường hợp xấu nhất
-  // (N=5 + lời dài mở rộng, N=8 mở rộng). Đo trên trang chuẩn lc-a + phong bì
-  // của phương án đang kiểm, @390 (viewport 844, trần 1266px).
+  // (g5) S8(a) đổi theo chủ thiệp 10/12: phong bì là section cuối của <main>, sau ảnh kết.
+  // Khe RSVP→phong bì vẫn đo để ghi lại, không còn chặn.
   {
     const pbAb = 'b';
     const gapParams = new URLSearchParams({ filled: '1', wishes: 'long' });
@@ -376,10 +375,13 @@ async function runVariant(browser, port, variant) {
     const gapN8 = await gapOf();
     const countN8 = await wishCount();
     const expN8 = await isExpanded();
-    const limit = Math.floor(844 * 1.5);
-    res.checks.g_rsvp_env_gap = {
-      pass: [gapDefault, gapN5, gapN8].every((g) => g !== null && g <= limit) && countN5 === 5 && countN8 === 8 && expN5 && expN8,
-      limit, gapDefault, gapN5, countN5, expandedN5: expN5, gapN8, countN8, expandedN8: expN8,
+    const envIsLastSection = await page.evaluate(() => {
+      const sections = document.querySelectorAll('main > section');
+      return sections[sections.length - 1]?.matches('[data-v2^="pb-"]') ?? false;
+    });
+    res.checks.g_env_last = {
+      pass: envIsLastSection && countN5 === 5 && countN8 === 8 && expN5 && expN8,
+      envIsLastSection, gapDefault, gapN5, countN5, expandedN5: expN5, gapN8, countN8, expandedN8: expN8,
     };
   }
 
