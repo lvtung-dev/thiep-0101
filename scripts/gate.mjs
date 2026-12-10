@@ -74,7 +74,7 @@ const FILLED = {
 const QR_EXPECT = 'TEST-QR-SAN-SANG-20261209';
 const BANNED_RENDERED = ['PLACEHOLDER-QR', '0900 000 000', '0900000000', '0000000000', 'Giữ Chỗ', '0,0'];
 const VIEWPORTS = [
-  { w: 360, h: 740 }, { w: 375, h: 667 }, { w: 390, h: 844 },
+  { w: 320, h: 568 }, { w: 360, h: 740 }, { w: 375, h: 667 }, { w: 390, h: 844 },
   { w: 430, h: 932 }, { w: 1280, h: 800 },
 ];
 const FONT_FACES = [

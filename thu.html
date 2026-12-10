@@ -626,6 +626,7 @@ section.sheet h2::before { display: none; }
 .program .steps { width: max-content; max-width: 100%; margin-inline: auto; }
 .step-n, .program .step-n { letter-spacing: .12em; }
 .step, .program .step { grid-template-columns: 72px auto; }
+@media (max-width: 355px) { .program .steps { width: auto; } .step, .program .step { grid-template-columns: 72px minmax(0, 1fr); } .program .steps .step-n { white-space: normal; letter-spacing: .12em; } }
 .frame { border: 2px solid transparent; background: linear-gradient(#faf5ec, #f5eee1) padding-box, url(img/kim.jpg) 0 0 / 160px auto border-box; }
 .frame::after { background: url(img/cotton.jpg) 0 0 / 384px auto; opacity: .45; mix-blend-mode: soft-light; }
 .invite .frame { box-shadow: 0 34px 60px -26px rgba(30, 2, 8, .9), 0 4px 10px rgba(30, 2, 8, .45), inset 0 0 0 9px #f8f2e7, inset 0 0 0 10px rgba(201, 164, 92, .75); }
