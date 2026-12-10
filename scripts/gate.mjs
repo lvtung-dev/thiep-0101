@@ -16,18 +16,18 @@
 //       Sai thì dừng (exit 1), không chụp ảnh.
 //   (c) Không phần tử mới nào ([data-v2]) dùng font sans hay border-radius > 3px
 //       (ngoại lệ: huy hiệu .mono làm sáp — medallion tròn, theo DESIGN.md).
-//   (d) Không tràn ngang ở 360/375/390/430/1280.
+//   (d) Không tràn ngang ở 320/360/375/390/430/1280.
 //   (e) Mọi điều khiển mới (button/a/[role=button]/input/textarea) ≥ 44×44.
 //   (f) jsQR quét được QR sau khi mở phong bì ở 360 và 390 (trạng thái đủ
 //       giả lập: chuỗi TEST-QR-SAN-SANG-20261209); ở trạng thái rỗng (cấu hình
 //       WEDDING_INFO toàn null) CẢ MỤC phong bì phải vắng khỏi DOM hiển thị.
 //   (h) Hai trạng thái: không chuỗi giả nào hiển thị được (PLACEHOLDER-QR,
 //       0900 000 000, 0000000000, "Giữ Chỗ", tọa độ 0,0), không lỗi console,
-//       không tràn 360/390; rỗng ẩn đúng (phong bì, đường đi), đủ hiện đủ
+//       không tràn 320/360/390; rỗng ẩn đúng (phong bì, đường đi), đủ hiện đủ
 //       như bản chốt.
 //
 //   (g) Vòng 3 — bắt các lỗi vòng 2 đã lọt (gate PASS mà rubric TRƯỢT):
-//       (g1) phong bì đóng ≤45% viewport ở cả 5 khổ (kể cả 375×667);
+//       (g1) phong bì đóng ≤45% viewport ở cả 6 khổ (kể cả 375×667);
 //       (g2) trạng thái rỗng: skeleton VẮNG MẶT khi câu rỗng hiện;
 //       (g3) .frame đường đi @390 ≤506px;
 //       (g4) viền/cạnh nút mới ≥3:1 trên nền thật (blend alpha, nền gradient lấy stop đầu).
@@ -206,7 +206,7 @@ async function runVariant(browser, port, variant) {
   }, scope);
   res.checks.c_sans_radius = { pass: c.length === 0, violations: c };
 
-  // (d)+(e) mọi khổ + (g1) phong bì đóng ≤45% ở cả 5 khổ
+  // (d)+(e) mọi khổ + (g1) phong bì đóng ≤45% ở cả 6 khổ
   const dFail = [], eFail = [], envFail = [];
   for (const vp of VIEWPORTS) {
     await page.setViewportSize({ width: vp.w, height: vp.h });
@@ -446,7 +446,7 @@ async function runVariant(browser, port, variant) {
     const emptyScan = await renderedScan();
     const emptyErrs = pageErrors.splice(0);
     const emptyOv = [];
-    for (const w of [360, 390]) {
+    for (const w of [320, 360, 390]) {
       await page.setViewportSize({ width: w, height: 844 });
       await page.waitForTimeout(500);
       const ov = await page.evaluate(() => ({ sw: document.documentElement.scrollWidth, iw: window.innerWidth }));
