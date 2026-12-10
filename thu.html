@@ -8,7 +8,7 @@
 <meta property="og:type" content="website">
 <meta property="og:title" content="Ngọc Châu & Thanh Trúc · 01.01.2027">
 <meta property="og:description" content="Trân trọng kính mời đến dự Lễ Thành Hôn">
-<meta property="og:url" content="https://lvtung-dev.github.io/thiep-0101/">
+<meta property="og:url" content="https://lvtung-dev.github.io/thiep-0101/thu.html">
 <meta property="og:image" content="https://lvtung-dev.github.io/thiep-0101/img/og.jpg">
 <meta property="og:image:type" content="image/jpeg">
 <meta property="og:image:width" content="1200">
@@ -292,7 +292,8 @@ section.sheet { padding-block: 72px; text-align: center; }
 .countdown b { font: 600 var(--fs-xl)/1 var(--serif); font-style: normal; margin-right: 6px; }
 
 .venue { position: relative; overflow: hidden; color: var(--on-photo); padding-block: 0; background: #1d140e; }
-.venue-photo { position: absolute; inset: -18% 0; background: url(img/a1.jpg) center 40% / cover; transform: translate3d(0, var(--vy, 0), 0); will-change: transform; }
+.venue-photo { position: absolute; inset: -18% 0; background-position: center 40%; background-size: cover; transform: translate3d(0, var(--vy, 0), 0); will-change: transform; }
+.venue-photo.bg-on { background-image: url(img/a1.jpg); }
 .venue::before { content: ""; position: absolute; inset: 0; z-index: 1; background: linear-gradient(180deg, var(--paper) 0, rgba(243, 236, 224, 0) 80px), linear-gradient(180deg, rgba(24, 16, 10, .35) 0%, rgba(24, 16, 10, 0) 22%, rgba(24, 16, 10, 0) 38%, rgba(24, 16, 10, .78) 66%, rgba(24, 16, 10, .92) 100%); }
 .venue-inner { position: relative; z-index: 2; min-height: 100vh; min-height: 100svh; display: grid; align-content: end; justify-items: center; padding: 110px 24px calc(64px + env(safe-area-inset-bottom)); text-align: center; }
 .venue .kicker { color: var(--gold-3); }
@@ -342,7 +343,8 @@ fieldset { border: 0; padding: 0; margin: 0; }
 .thanks .thanks-summary { margin-top: 12px; font: 600 var(--fs-xs)/1.4 var(--sans); letter-spacing: .24em; text-transform: uppercase; color: var(--gold-ink); }
 
 .closing { position: relative; min-height: 96vh; min-height: 96svh; display: grid; align-items: end; overflow: hidden; color: var(--on-photo); }
-.closing-photo { position: absolute; inset: 0; background: url(img/end.jpg) center 38% / cover; }
+.closing-photo { position: absolute; inset: 0; }
+.closing-photo.bg-on { background-image: url(img/end.jpg); }
 .closing::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, var(--paper) 0%, rgba(243, 236, 224, 0) 16%, rgba(18, 12, 8, 0) 46%, rgba(18, 12, 8, .55) 70%, rgba(18, 12, 8, .88) 100%); }
 .closing .wrap { position: relative; z-index: 2; padding-bottom: calc(80px + env(safe-area-inset-bottom)); text-align: center; text-shadow: 0 2px 18px rgba(0, 0, 0, .6); }
 .closing p.big { font: 400 var(--fs-h2)/1.15 var(--script); text-wrap: balance; }
@@ -413,7 +415,8 @@ h2 em.foil { background-image: linear-gradient(105deg, #5a3e12 0%, #7c5a23 35%, 
 .swatches li { display: grid; justify-items: center; gap: 10px; font: 600 var(--fs-xs)/1.3 var(--sans); letter-spacing: .14em; text-transform: uppercase; color: var(--gold-ink); }
 /* A — ren ngà trên ảnh đen trắng, dải đỏ rượu */
 .story { padding-block: 120px; background: #1d140e; }
-.story-photo { position: absolute; inset: 0; background: url(img/a3.jpg) center 35% / cover; filter: grayscale(1) contrast(1.05) brightness(.82); }
+.story-photo { position: absolute; inset: 0; background-position: center 35%; background-size: cover; filter: grayscale(1) contrast(1.05) brightness(.82); }
+.story-photo.bg-on { background-image: url(img/a3.jpg); }
 .story::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, var(--paper) 0, rgba(243,236,224,0) 90px, rgba(243,236,224,0) calc(100% - 90px), var(--paper) 100%); pointer-events: none; }
 .story .wrap { position: relative; z-index: 1; }
 .story-card { box-shadow: 0 30px 70px -30px rgba(0,0,0,.6); }
@@ -1368,7 +1371,7 @@ body.v6-paused .v6-count .pg { animation-play-state: paused; }
   <svg class="i on" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18V5l11-2v13"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="17.5" cy="16" r="2.5"/></svg>
   <svg class="i off" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18V5l11-2v13"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="17.5" cy="16" r="2.5"/><path d="M3 3l18 18"/></svg>
 </button>
-<audio id="bgm" loop preload="auto" data-src="50-nam-ve-sau.m4a"></audio>
+<audio id="bgm" loop preload="none" data-src="50-nam-ve-sau.m4a"></audio>
 
 
 <main>
@@ -1645,11 +1648,13 @@ body.v6-paused .v6-count .pg { animation-play-state: paused; }
     var playing = bgm.play();
     if (playing && playing.catch) { playing.catch(function () { setMusic(false); }); }
   }
+  /* Nhạc 2,7 MB chỉ tải ở cú chạm đầu, không nằm trên đường tải lần đầu. */
+  function loadBgm() {
+    if (!bgm.src && bgm.dataset.src) { bgm.src = bgm.dataset.src; }
+  }
   if (bgm.dataset.src) {
-    bgm.src = bgm.dataset.src;
-    fetch(bgm.src).catch(function () {});
     musicBtn.hidden = false;
-    musicBtn.addEventListener('click', function () { setMusic(bgm.paused); });
+    musicBtn.addEventListener('click', function () { loadBgm(); setMusic(bgm.paused); });
   }
 
   var env = document.getElementById('env');
@@ -1661,7 +1666,7 @@ body.v6-paused .v6-count .pg { animation-play-state: paused; }
   function openEnvelope() {
     if (envOpened) { closeEnvelope(); return; }
     envOpened = true;
-    if (bgm.src) { setMusic(true); }
+    if (bgm.dataset.src) { loadBgm(); setMusic(true); }
     if (reduceMotion) { closeEnvelope(); return; }
     env.classList.add('open');
     setTimeout(closeEnvelope, Number(env.dataset.hold || 1900) * Number(params.get('slow') || 1));
@@ -1841,6 +1846,19 @@ body.v6-paused .v6-count .pg { animation-play-state: paused; }
     document.querySelectorAll('.reveal, .shot, .cal').forEach(function (el) {
       if (el.getBoundingClientRect().top > window.innerHeight) { io.observe(el); } else { el.classList.add('in'); }
     });
+  }
+
+  /* Ảnh nền dưới màn đầu chỉ tải khi sắp cuộn tới (giữ nguyên giao diện). */
+  var lazyBg = document.querySelectorAll('.venue-photo, .story-photo, .closing-photo');
+  if ('IntersectionObserver' in window && lazyBg.length) {
+    var bgIo = new IntersectionObserver(function (entries) {
+      entries.forEach(function (en) {
+        if (en.isIntersecting) { en.target.classList.add('bg-on'); bgIo.unobserve(en.target); }
+      });
+    }, { rootMargin: '600px 0px' });
+    lazyBg.forEach(function (el) { bgIo.observe(el); });
+  } else {
+    lazyBg.forEach(function (el) { el.classList.add('bg-on'); });
   }
 })();
 </script>
