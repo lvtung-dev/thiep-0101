@@ -1184,13 +1184,14 @@ body.v6-paused .v6-count .pg { animation-play-state: paused; }
 /* Vòng sửa hẹp (3): gap 8→4px để giá trị đường đi đủ chỗ 1 dòng sau khi padding-left 28px (DD-B cần thêm ~13px). */
 [data-v2] .v2-step{display:flex;align-items:baseline;gap:4px;padding:14px 0;border-top:1px solid var(--hair);}
 [data-v2] .v2-step:first-child{border-top:0;}
-[data-v2] .v2-step-n{flex:none;font:500 24px/1.2 var(--serif);color:var(--wine);}
 [data-v2] .v2-step-l{flex:none;font:600 var(--fs-xs)/1.4 var(--caps);letter-spacing:.14em;text-transform:uppercase;color:var(--gold-ink);white-space:nowrap;}
 [data-v2] .v2-step-v{margin:0;font:500 var(--fs-md)/1.4 var(--serif);color:var(--ink);overflow-wrap:anywhere;}
 [data-v2] .v2-step-v a[href^="tel:"]{display:inline-flex;align-items:center;min-height:44px;color:var(--ink);text-decoration:underline;text-underline-offset:3px;}
 /* G9: ô #message — nhãn lên trên, đủ rộng ≥280px @360, cao 3 dòng kẻ */
 .rsvp .field:has(> textarea){grid-template-columns:1fr !important;}
 .rsvp .field:has(> textarea){margin-inline:-12px;}
+.rsvp .field:has(> textarea) > label{padding-inline:12px;}
+.rsvp textarea#message{padding-inline:12px !important;}
 .rsvp textarea#message{min-height:96px !important;height:96px !important;overflow-y:auto !important;overflow-wrap:anywhere;}
 .rsvp .field:has(> textarea) .v2-count{grid-column:1 / -1;justify-self:end;margin-top:6px;font:500 14px/1.4 var(--serif);color:var(--muted);}
 .rsvp .field:has(> textarea) .v2-count-warn{color:var(--wine);}
@@ -1209,6 +1210,110 @@ body.v6-paused .v6-count .pg { animation-play-state: paused; }
   [data-v2] .v2-env.open .v2-env-card{transform:translateY(-134px);}
   [data-v2] .v2-env-card{padding-left:10px;padding-right:10px;}
 }
+
+/* Vòng 10 điểm r1: khối mới dùng đúng hệ khung/tiêu đề/liên kết/dấu sáp của khối cũ (agent chấm r0: lộ "phần mới"). */
+[data-v2] .frame{border:3px solid transparent;background:linear-gradient(#faf5ec,#f5eee1) padding-box,linear-gradient(158deg,rgba(255,246,214,.85) 6%,rgba(255,246,214,0) 16%,rgba(60,32,6,0) 22%,rgba(70,44,10,.3) 32%,rgba(60,32,6,0) 42%,rgba(255,246,214,0) 48%,rgba(255,246,214,.85) 56%,rgba(255,246,214,0) 66%,rgba(60,32,6,0) 72%,rgba(70,44,10,.3) 82%,rgba(60,32,6,0) 92%) 0 40%/100% 260% border-box,url(img/kim.jpg) 0 0/360px auto border-box,#faf5ec border-box;background-blend-mode:normal,overlay,normal,normal;box-shadow:inset 0 0 0 1px rgba(92,62,18,.55);}
+[data-v2] h2{color:var(--wine);}
+[data-v2="pb-b"] .v2-env-card{padding-inline:16px;}
+[data-v2] .v2-wish{border-top:0;}
+[data-v2] .v2-wish + .v2-wish::before{content:"";display:block;width:48px;height:4px;margin:0 auto 22px;border-block:1px solid rgba(110,20,35,.35);}
+[data-v2] .v2-step{display:grid;grid-template-columns:64px minmax(0,1fr);align-items:baseline;gap:0;padding:10px 0;border-top:0;}
+[data-v2] .v2-step-l{font:500 20px/1.3 var(--serif);letter-spacing:0;text-transform:none;color:var(--wine);white-space:normal;}
+[data-v2] .v2-step-v{padding-left:16px;border-left:1px solid rgba(201,164,92,.6);}
+[data-v2] .v2-step-v a[href^="tel:"]{color:var(--wine);text-decoration-color:var(--hair);text-decoration-thickness:1px;}
+[data-v2] .v2-dir{width:auto;margin-top:22px;}
+[data-v2="pb-b"] .v2-env-back,[data-v2="pb-b"] .v2-env-front{background:linear-gradient(rgba(251,247,240,.55),rgba(251,247,240,.55)),url(img/giay.jpg) 0 0/384px auto,var(--card);border-color:var(--gold-2);}
+[data-v2="pb-b"] .v2-env-front{filter:drop-shadow(0 -1px 0 var(--gold-2)) drop-shadow(0 -2px 3px rgba(80,56,24,.18));}
+[data-v2="pb-b"] .v2-env-flap{bottom:100px;background:linear-gradient(rgba(110,20,35,.1),rgba(110,20,35,.1)),url(img/kim.jpg) 0 0/200px auto,var(--gold-2);filter:drop-shadow(0 2px 3px rgba(80,56,24,.3));}
+[data-v2="pb-b"] .v2-seal.dau-sap{bottom:68px;margin-left:-32px;transform:none;font-size:22px;}
+[data-v2="pb-b"] .v2-env.open .v2-seal.dau-sap{transform:scale(.6);}
+[data-v2="pb-b"] .v2-qr img{mix-blend-mode:multiply;}
+[data-v2="pb-b"] .v2-qr img:not([hidden]) + .v2-qr-how{display:none;}
+[data-v2="pb-b"] .v2-holder{margin-top:12px;font:600 18px/1.3 var(--caps);letter-spacing:.1em;}
+[data-v2="pb-b"] .v2-env{height:206px;}
+[data-v2="pb-b"] .v2-env.open{height:540px;}
+[data-v2="pb-b"] .v2-env-back,[data-v2="pb-b"] .v2-env-front{transition:height .55s var(--soft);}
+[data-v2="pb-b"] .v2-env.open .v2-env-back{height:110px;}
+[data-v2="pb-b"] .v2-env.open .v2-env-front{height:109px;}
+[data-v2="pb-b"] .v2-env.open .v2-env-card{transform:translateY(-58px);}
+[data-v2] .v2-step{grid-template-columns:84px minmax(0,1fr);}
+/* r2: liên kết như "Lưu vào lịch" (gạch 1px sát chữ); dấu sáp đúng chất liệu .dau-sap; túi phong bì ngà ấm; QR màu mực. */
+[data-v2] .v2-more{gap:8px;padding:0 4px;border:0;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:7px;text-decoration-color:var(--gold-1);}
+[data-v2] .v2-more:hover{text-decoration-color:var(--wine);}
+[data-v2="pb-b"] .v2-seal.dau-sap{border:3px solid transparent;color:#e9cf92;text-shadow:0 -1px 0 rgba(20,0,4,.7),0 1px 0 rgba(255,228,180,.3);background:radial-gradient(circle at 36% 30%,rgba(255,210,210,.3),rgba(0,0,0,0) 46%,rgba(20,0,4,.5) 100%) padding-box,url(img/nhung-tron.jpg) center/140px auto padding-box,linear-gradient(#6e1423,#6e1423) padding-box,url(img/kim.jpg) center/110px auto border-box;box-shadow:inset 0 0 0 1px rgba(241,220,164,.6),inset 0 2px 7px rgba(0,0,0,.35);filter:drop-shadow(0 4px 4px rgba(30,2,8,.4));}
+[data-v2="pb-b"] .v2-env-back,[data-v2="pb-b"] .v2-env-front{background:linear-gradient(rgba(251,247,240,.72),rgba(251,247,240,.72)),url(img/giay.jpg) 0 0/384px auto,var(--card);background-blend-mode:normal,multiply,normal;}
+[data-v2="pb-b"] .v2-env-flap{background:linear-gradient(158deg,rgba(255,246,214,.7) 6%,rgba(255,246,214,0) 22%,rgba(70,44,10,.25) 40%,rgba(255,246,214,0) 56%,rgba(255,246,214,.6) 72%,rgba(70,44,10,.2) 92%),url(img/kim.jpg) 0 0/420px auto,#b8924c;background-blend-mode:overlay,normal,normal;}
+[data-v2="pb-b"] .v2-env.open{height:510px;}
+[data-v2="pb-b"] .v2-env.open .v2-env-back{height:72px;}
+[data-v2="pb-b"] .v2-env.open .v2-env-front{height:71px;}
+[data-v2="pb-b"] .v2-env.open .v2-env-card{transform:translateY(-28px);}
+[data-v2="pb-b"] .v2-qr{position:relative;}
+[data-v2="pb-b"] .v2-qr::after{content:"";position:absolute;inset:0;background:var(--ink);mix-blend-mode:lighten;pointer-events:none;}
+[data-v2="pb-b"] .v2-acct-num{color:var(--muted);font-variant-numeric:tabular-nums;}
+[data-v2] .v2-wish-text,[data-v2] .v2-step-v{text-wrap:pretty;}
+[data-v2] .v2-step{grid-template-columns:76px minmax(0,1fr);}
+[data-v2="pb-b"] .v2-env-back,[data-v2="pb-b"] .v2-env-front{background:linear-gradient(rgba(244,234,216,.78),rgba(244,234,216,.78)),url(img/giay.jpg) 0 0/384px auto,#f4ead8;background-blend-mode:normal,multiply,normal;}
+[data-v2="pb-b"] .v2-env-flap{background:radial-gradient(120% 90% at 50% 0%,rgba(150,30,52,.35),rgba(150,30,52,0) 70%),url(img/nhung-tron.jpg) center/512px auto,#5c1420;background-blend-mode:normal,normal,normal;filter:drop-shadow(0 1px 0 var(--gold-2)) drop-shadow(0 3px 4px rgba(30,2,8,.35));}
+/* r3: QR trên nền phẳng (S10: lớp vân .frame::after không phủ phong bì), khép đỉnh V, cột chữ khớp khối cũ. */
+[data-v2="pb-b"] .v2-env{z-index:2;}
+[data-v2="pb-b"] .v2-env.open .v2-env-card{transform:translateY(-22px);}
+[data-v2="pb-b"] .v2-lead{font:600 var(--fs-xs)/1.6 var(--caps);letter-spacing:.18em;text-transform:uppercase;color:var(--gold-ink);text-wrap:balance;}
+[data-v2="dd-b"] .frame{padding-right:28px;}
+[data-v2] .v2-step-l{text-align:right;padding-right:14px;}
+[data-v2] .v2-step{grid-template-columns:66px minmax(0,1fr);}
+[data-v2] .v2-step-l{font-size:18px;padding-right:12px;}
+[data-v2] .v2-step-v{padding-left:14px;}
+[data-v2="dd-b"] .frame{padding-left:22px;padding-right:22px;}
+[data-v2] .v2-wish-text{padding-inline:12px;text-wrap:balance;}
+[data-v2] .v2-more,[data-v2] .v2-more:hover{text-decoration-color:var(--gold-1);}
+/* r4: túi mở có mép thẳng che đáy thẻ (thẻ cắm trong túi), bớt khung lồng. */
+[data-v2="pb-b"] .v2-env-front{clip-path:polygon(0 0,50% 46%,100% 0,100% 100%,0 100%);transition:height .55s var(--soft),clip-path .55s var(--soft);}
+[data-v2="pb-b"] .v2-env.open .v2-env-front{clip-path:polygon(0 0,50% 0,100% 0,100% 100%,0 100%);}
+[data-v2="pb-b"] .v2-env.open .v2-env-front{filter:drop-shadow(0 -1px 0 var(--gold-2)) drop-shadow(0 -3px 5px rgba(80,56,24,.22));}
+[data-v2="pb-b"] .v2-env-card{border-color:transparent;box-shadow:0 1px 3px rgba(80,56,24,.22),0 0 0 1px rgba(150,112,58,.14);}
+[data-v2="pb-b"] .v2-acct-num{font-size:15px;}
+[data-v2="pb-b"] .v2-lead{max-width:17em;margin-inline:auto;}
+[data-v2] .v2-wish-text{max-width:17em;margin-inline:auto;padding-inline:0;}
+[data-v2="pb-b"] .v2-env.open .v2-env-front{background:linear-gradient(var(--gold-2),var(--gold-2)) 0 7px/100% 1px no-repeat,url(img/nhung-tron.jpg) center top/512px auto no-repeat,linear-gradient(rgba(244,234,216,.78),rgba(244,234,216,.78)),url(img/giay.jpg) 0 0/384px auto,#f4ead8;background-size:100% 1px,100% 7px,auto,384px auto,auto;background-blend-mode:normal,normal,normal,multiply,normal;}
+/* r5: mở = rút thẻ khỏi phong bì; phong bì mờ đi, dấu sáp lên mép trên thẻ như thẻ Xác nhận (túi trống bị đọc là "lỗi" r1–r4). */
+[data-v2="pb-b"] .v2-env-back,[data-v2="pb-b"] .v2-env-front{transition:height .55s var(--soft),clip-path .55s var(--soft),opacity .45s var(--soft);}
+[data-v2="pb-b"] .v2-env.open .v2-env-back,[data-v2="pb-b"] .v2-env.open .v2-env-front{opacity:0;}
+[data-v2="pb-b"] .v2-env-card{height:472px;padding-top:40px;}
+[data-v2="pb-b"] .v2-env.open{height:520px;}
+[data-v2="pb-b"] .v2-env.open .v2-env-card{transform:none;}
+[data-v2="pb-b"] .v2-seal.dau-sap{transition:bottom .55s var(--soft),transform .55s var(--soft);}
+[data-v2="pb-b"] .v2-env.open .v2-seal.dau-sap{bottom:452px;opacity:1;visibility:visible;transform:none;pointer-events:none;}
+[data-v2] .v2-step-l{font:600 13px/1.4 var(--caps);letter-spacing:.14em;text-transform:uppercase;color:var(--gold-ink);align-self:center;}
+[data-v2] .v2-step{align-items:center;}
+[data-v2] .v2-wish-text{max-width:min(100%,24ch);text-wrap:balance;}
+[data-v2] .v2-wish{padding:0 0 22px;}
+[data-v2] .v2-wish:first-child{padding-top:6px;}
+[data-v2] .v2-wish + .v2-wish::before{margin:0 auto 22px;}
+[data-v2="pb-b"] .v2-env-card{box-shadow:0 0 0 1px var(--hair),0 2px 8px rgba(80,56,24,.16);}
+[data-v2="pb-b"] .v2-acct{gap:16px;}
+[data-v2] .v2-step-l{white-space:nowrap;}
+[data-v2] .v2-step{grid-template-columns:78px minmax(0,1fr);}
+[data-v2="pb-b"] .v2-env-card{height:440px;}
+[data-v2="pb-b"] .v2-env.open{height:488px;}
+[data-v2="pb-b"] .v2-env.open .v2-seal.dau-sap{bottom:420px;}
+[data-v2="pb-b"] .v2-seal.dau-sap{transition:transform .55s var(--soft);}
+[data-v2="pb-b"] .v2-env.open .v2-seal.dau-sap{bottom:68px;transform:translate3d(0,-352px,0);}
+/* r6: nếp gấp hai bên thân phong bì + bóng dưới nắp cho có độ dày giấy. */
+[data-v2="pb-b"] .v2-env-front{background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' preserveAspectRatio='none'%3E%3Cpath d='M0 100 L50 50 M100 100 L50 50' stroke='%2396703a' stroke-opacity='.38' stroke-width='1' vector-effect='non-scaling-stroke' fill='none'/%3E%3C/svg%3E") 0 0/100% 100% no-repeat,linear-gradient(rgba(244,234,216,.78),rgba(244,234,216,.78)),url(img/giay.jpg) 0 0/384px auto,#f4ead8;background-blend-mode:normal,normal,multiply,normal;}
+[data-v2="pb-b"] .v2-env-flap{filter:drop-shadow(0 1px 0 var(--gold-2)) drop-shadow(0 4px 5px rgba(30,2,8,.32));}
+[data-v2="pb-b"] .v2-env-back{box-shadow:0 3px 6px -2px rgba(80,56,24,.25);}
+[data-v2="pb-b"] .v2-env-card{padding-top:52px;height:452px;box-shadow:0 0 0 1px var(--gold-2),0 2px 8px rgba(80,56,24,.16);}
+[data-v2="pb-b"] .v2-env.open{height:500px;}
+[data-v2="pb-b"] .v2-env.open .v2-seal.dau-sap{transform:translate3d(0,-364px,0);}
+[data-v2="pb-b"] .v2-qr{border-color:var(--hair);}
+[data-v2] .v2-step{align-items:first baseline;}
+[data-v2] .v2-step-l{align-self:auto;}
+[data-v2="pb-b"] .v2-qr{border-color:transparent;}
+/* r8: đổ sáng giấy (sáng góc trên trái, sẫm nhẹ đáy) + mép trong, cho thân phong bì có độ dày. */
+[data-v2="pb-b"] .v2-env-front{background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' preserveAspectRatio='none'%3E%3Cpath d='M0 100 L50 50 M100 100 L50 50' stroke='%2396703a' stroke-opacity='.38' stroke-width='1' vector-effect='non-scaling-stroke' fill='none'/%3E%3C/svg%3E") 0 0/100% 100% no-repeat,radial-gradient(120% 90% at 22% 8%,rgba(255,252,244,.55),rgba(255,252,244,0) 60%),linear-gradient(180deg,rgba(120,84,40,0) 55%,rgba(120,84,40,.1)),linear-gradient(rgba(244,234,216,.78),rgba(244,234,216,.78)),url(img/giay.jpg) 0 0/384px auto,#f4ead8;background-blend-mode:normal,normal,normal,normal,multiply,normal;}
+[data-v2="pb-b"] .v2-env-back{box-shadow:0 4px 10px -3px rgba(80,56,24,.32),inset 0 0 0 1px rgba(255,252,244,.6);}
+[data-v2="pb-b"] .v2-env.open .v2-env-back,[data-v2="pb-b"] .v2-env.open .v2-env-front{pointer-events:none;visibility:hidden;transition:opacity .45s var(--soft),visibility 0s .45s;}
+[data-v2="pb-b"] .v2-env-flap{background:linear-gradient(160deg,rgba(255,255,255,.07),rgba(0,0,0,.09)),radial-gradient(120% 90% at 50% 0%,rgba(150,30,52,.35),rgba(150,30,52,0) 70%),url(img/nhung-tron.jpg) center/512px auto,#5c1420;}
 </style>
 
 </head>
@@ -1471,15 +1576,14 @@ body.v6-paused .v6-count .pg { animation-play-state: paused; }
   <section class="sheet" data-v2="dd-b">
     <div class="wrap">
       <div class="frame reveal">
-        <p class="kicker">Đường đi</p>
         <h2>Đường đi <em>&amp; gửi xe</em></h2>
         <ol class="v2-steps">
-          <li class="v2-step"><span class="v2-step-n">01</span><span class="v2-step-l">Cổng</span><p class="v2-step-v" data-v2-ph="gate"></p></li>
-          <li class="v2-step"><span class="v2-step-n">02</span><span class="v2-step-l">Ô tô</span><p class="v2-step-v" data-v2-ph="car"></p></li>
-          <li class="v2-step"><span class="v2-step-n">03</span><span class="v2-step-l">Xe máy</span><p class="v2-step-v" data-v2-ph="bike"></p></li>
-          <li class="v2-step"><span class="v2-step-n">04</span><span class="v2-step-l">Gọi</span><p class="v2-step-v"><a data-v2-ph="phone"></a></p></li>
+          <li class="v2-step"><span class="v2-step-l">Cổng</span><p class="v2-step-v" data-v2-ph="gate"></p></li>
+          <li class="v2-step"><span class="v2-step-l">Ô tô</span><p class="v2-step-v" data-v2-ph="car"></p></li>
+          <li class="v2-step"><span class="v2-step-l">Xe máy</span><p class="v2-step-v" data-v2-ph="bike"></p></li>
+          <li class="v2-step"><span class="v2-step-l">Gọi</span><p class="v2-step-v"><a data-v2-ph="phone"></a></p></li>
         </ol>
-        <a class="btn solid v2-dir" data-v2-dir target="_blank" rel="noopener">Chỉ đường</a>
+        <a class="btn v2-more v2-dir" data-v2-dir target="_blank" rel="noopener"><svg class="i" aria-hidden="true"><use href="#i-pin"/></svg>Chỉ đường</a>
       </div>
     </div>
   </section>
@@ -1581,13 +1685,13 @@ body.v6-paused .v6-count .pg { animation-play-state: paused; }
             <div class="v2-qr" data-v2-qr><img data-v2-qr-img src="" alt="Mã QR mừng cưới" width="240" height="240" hidden><p class="v2-qr-how" data-v2-qr-how>Quét bằng app ngân hàng.</p></div>
             <p class="v2-holder" data-v2-ph="holder"></p>
             <p class="v2-bank" data-v2-ph="bank"></p>
-            <p class="v2-acct"><span class="v2-acct-num" data-v2-acct></span><button type="button" class="btn solid v2-copy" data-v2-copy>Chép số</button></p>
+            <p class="v2-acct"><span class="v2-acct-num" data-v2-acct></span><button type="button" class="btn v2-more v2-copy" data-v2-copy>Chép số</button></p>
             <p class="v2-copied" role="status" data-v2-copied>Đã chép</p>
           </div>
           <div class="v2-env-back" aria-hidden="true"></div>
           <div class="v2-env-flap" aria-hidden="true"></div>
           <div class="v2-env-front" aria-hidden="true"></div>
-          <button type="button" class="mono v2-seal" data-v2-open aria-expanded="false" aria-controls="v2-card-pb-b" aria-label="Mở phong bì mừng cưới"><b>C</b><b>T</b></button>
+          <button type="button" class="mono dau-sap v2-seal" data-v2-open aria-expanded="false" aria-controls="v2-card-pb-b" aria-label="Mở phong bì mừng cưới"><b>C</b><b>T</b></button>
         </div>
         <button type="button" class="btn v2-more v2-close" data-v2-close hidden>Đóng phong bì</button>
       </div>
@@ -1603,7 +1707,6 @@ body.v6-paused .v6-count .pg { animation-play-state: paused; }
       <div class="frame reveal">
         <p class="kicker">Mọi người nhắn gửi</p>
         <h2>Lời <em>chúc</em></h2>
-        <p class="v2-note">Lời chúc mới nhất hiện trước</p>
         <ul class="v2-wishes" data-v2-wishes></ul>
         <p class="v2-wishes-msg" data-v2-wishes-msg hidden></p>
         <button type="button" class="btn v2-more" data-v2-more hidden>Xem thêm</button>
@@ -1656,6 +1759,8 @@ body.v6-paused .v6-count .pg { animation-play-state: paused; }
   if (bgm.dataset.src) {
     musicBtn.hidden = false;
     musicBtn.addEventListener('click', function () { loadBgm(); setMusic(bgm.paused); });
+    /* Tải sau sự kiện load: không chặn bìa, nhưng xong trước cú chạm để nhạc lên ngay (d825eb8). */
+    window.addEventListener('load', function () { bgm.preload = 'auto'; loadBgm(); });
   }
 
   var env = document.getElementById('env');

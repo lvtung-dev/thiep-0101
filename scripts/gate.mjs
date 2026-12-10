@@ -64,7 +64,7 @@ const jsQR = req('jsqr');
 const { PNG } = req('pngjs');
 
 const VARIANTS = ['lc-a', 'pb-b', 'dd-b'];
-const TEST_QR = path.join(os.homedir(), 'workspace', 'loi-chuc-chot', 'san-sang-test-qr.png');
+const TEST_QR = process.env.GATE_TEST_QR || path.join(os.homedir(), 'workspace', 'loi-chuc-chot', 'san-sang-test-qr.png');
 const FILLED = {
   bank: 'Vietcombank', holder: 'DUONG NGOC CHAU', account: '0123456789',
   qr: '/__test-qr.png', gate: 'Cổng chính — Võ Thị Liễu',
@@ -385,7 +385,7 @@ async function runVariant(browser, port, variant) {
 
   // (f) jsQR — chỉ phong bì
   if (part === 'pb') {
-    const qr = { w360: null, w390: null };
+    const qr = { w360: null, w390: null }, tap = { w360: null, w390: null };
     for (const w of [360, 390]) {
       await page.setViewportSize({ width: w, height: 844 });
       await page.waitForTimeout(400);
@@ -408,8 +408,17 @@ async function runVariant(browser, port, variant) {
       const png = PNG.sync.read(shot);
       const code = jsQR(new Uint8ClampedArray(png.data), png.width, png.height);
       qr['w' + w] = code ? code.data : null;
+      // Phong bì đã mờ từng che nút "Chép số" ở 390 (r8, 10/12): kiểm điểm giữa nút trúng đúng nút.
+      tap['w' + w] = await page.evaluate((s) => {
+        const c = document.querySelector(s + ' [data-v2-copy]');
+        if (!c) { return 'no-copy'; }
+        c.scrollIntoView({ block: 'center', behavior: 'instant' });
+        const r = c.getBoundingClientRect(), hit = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
+        return hit && (hit === c || c.contains(hit)) ? 'ok' : (hit ? hit.className : 'none');
+      }, scope);
     }
     res.checks.f_jsqr = { pass: qr.w360 === QR_EXPECT && qr.w390 === QR_EXPECT, qr, expect: QR_EXPECT };
+    res.checks.f_copy_tappable = { pass: tap.w360 === 'ok' && tap.w390 === 'ok', tap };
     // trạng thái rỗng: cấu hình toàn null (không ?filled=1) — phong bì +
     // đường đi ẩn, dòng báo hiện, không chuỗi giả, không lỗi console, không tràn.
     const emptyParams = new URLSearchParams({ wishes: '3' });
@@ -564,8 +573,8 @@ const { server, port } = await serve();
 const proxyUrl = process.env.https_proxy || process.env.HTTPS_PROXY || '';
 let proxy;
 if (proxyUrl) { const u = new URL(proxyUrl); proxy = { server: `${u.protocol}//${u.hostname}:${u.port}`, username: decodeURIComponent(u.username), password: decodeURIComponent(u.password), bypass: '127.0.0.1,localhost' }; }
-const chromePath = fs.existsSync(path.join(os.homedir(), '.cache/ms-playwright/chromium-1243/chrome-linux64/chrome'))
-  ? path.join(os.homedir(), '.cache/ms-playwright/chromium-1243/chrome-linux64/chrome') : undefined;
+const chromePath = process.env.GATE_CHROME || (fs.existsSync(path.join(os.homedir(), '.cache/ms-playwright/chromium-1243/chrome-linux64/chrome'))
+  ? path.join(os.homedir(), '.cache/ms-playwright/chromium-1243/chrome-linux64/chrome') : undefined);
 const browser = await chromium.launch({ executablePath: chromePath, args: ['--no-sandbox', '--disable-dev-shm-usage'], proxy });
 
 const results = [];
