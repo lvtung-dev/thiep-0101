@@ -1,6 +1,7 @@
 <!doctype html>
 <html lang="vi" class="cho-font">
 <head>
+<meta name="robots" content="noindex">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Ngọc Châu & Thanh Trúc · 01.01.2027</title>
@@ -2275,15 +2276,9 @@ document.getElementById('env').dataset.hold = '1500';
   /* ĐIỀN SỐ THẬT TẠI ĐÂY — mọi chỗ giữ chỗ gom về một hằng số, chưa có = null.
      Cách điền xem dien-so-that.md. QR phải là ảnh (vd 'img/qr.png'), không phải chuỗi VietQR. */
   var WEDDING_INFO = {
-    bank: null,
-    holder: null,
-    account: null,
-    qr: null,
-    gate: null,
-    car: null,
-    bike: null,
-    phone: null,
-    coords: null
+    bank: 'Vietcombank', holder: 'DUONG NGOC CHAU', account: '0123456789', qr: 'img/test-qr.png',
+    gate: 'Cổng chính — Võ Thị Liễu', car: 'Bãi xe trong khuôn viên resort', bike: 'Nhà xe bên phải cổng chính',
+    phone: '0901234567', coords: '10.874512,106.724123'
   };
 
   function infoVal(key) {
