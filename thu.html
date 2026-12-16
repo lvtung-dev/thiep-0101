@@ -1262,6 +1262,51 @@ body.v6-paused .v6-count .pg { animation-play-state: paused; }
 [data-v2="pb-b"] .v2-acct-num{font-variant-numeric:oldstyle-nums !important;}
 [data-v2="pb-b"] .v2-lead{transition:opacity .25s var(--soft);}
 [data-v2="pb-b"] .v2-lead.pb3-hint-off{opacity:0;}
+/* tinh chỉnh 16/12 */
+.venue-inner{min-height:0 !important;padding-top:430px !important;}
+section.sheet.attire{margin-top:0 !important;padding-top:64px !important;}
+.program{padding-top:32px !important;}
+#ngay-cuoi{padding-top:40px !important;padding-bottom:64px !important;}
+.invite .couple{padding-inline:0 !important;}
+.person .family{font-size:clamp(13px,3.6vw,15px) !important;line-height:1.55 !important;color:var(--ink) !important;}
+@media (max-width:359px){.person .family span{white-space:normal !important;text-wrap:balance;}}
+.person .family span{display:block;white-space:nowrap;}
+/* đợt 3 */
+.ngay-so{background:linear-gradient(105deg,rgba(255,250,235,0) 40%,rgba(255,250,235,.65) 50%,rgba(255,250,235,0) 60%) 100% 0 / 300% 100%,linear-gradient(160deg,#9c7533,#e3c78a 30%,#f3e0ac 45%,#f8ebc6 49%,#f3e0ac 53%,#ddbd78 66%,#a8823e) !important;background-blend-mode:normal,normal !important;-webkit-background-clip:text !important;background-clip:text !important;filter:drop-shadow(0 3px 4px rgba(20,0,4,.5)) !important;}
+.rsvp .frame h2::after{border-color:var(--gold-2) !important;}
+.swatches li::before{box-shadow:0 0 0 1px #c9a45c !important;}
+.swatches li:nth-child(3)::before{background:linear-gradient(150deg,#b8924c,#e8cf96 40%,#f3e0ac 52%,#d6b574 70%,#a8823e) !important;}
+.rsvp .field:has(> input[type="text"]){margin-inline:-12px;}
+.rsvp .field:has(> input[type="text"]) > label,.rsvp .field:has(> input[type="text"]) > input{padding-inline:12px !important;}
+.hero-top .hero-mark{transform:translateY(-12px);}
+
+[data-v2="pb-b"]{padding-top:44px !important;}
+.hero h1 .amp{font-size:.72em !important;line-height:1 !important;}
+[data-v2="dd-b"] .v2-dir{display:none !important;}
+[data-v2] .v2-step-v{text-wrap:balance;}
+[data-v2] .v2-wish-text{max-width:min(100%,30ch);}
+.rsvp .field:has(textarea:placeholder-shown) .v2-count{visibility:hidden;}
+.rsvp .field:has(> input[type="text"]){grid-template-columns:1fr !important;}
+.attire-text{color:var(--ink);}
+[data-v2="pb-b"] .frame:has(.v2-env:not(.open):not(.pb3-card-dom)){overflow:clip;}
+.lunar{text-wrap:balance;}
+/* đợt 2 */
+.hero::after{display:none !important;}
+.hero::before{background:linear-gradient(180deg,rgba(20,12,8,.28) 0%,rgba(20,12,8,0) 22%,rgba(20,12,8,0) 44%,rgba(58,8,20,.72) 60%,rgba(52,7,18,.9) 74%,rgba(52,7,18,.6) 88%,rgba(52,7,18,0) 97%) !important;}
+.album h2,.program h2{font-style:normal !important;}
+.end-mark{display:none !important;}
+.closing .wrap{padding-bottom:calc(44px + env(safe-area-inset-bottom)) !important;}
+[data-v2="pb-b"] .v2-acct-num{font-variant-numeric:lining-nums tabular-nums !important;color:var(--ink) !important;}
+[data-v2] .v2-wish + .v2-wish::before{border-color:rgba(150,112,58,.55) !important;}
+[data-v2] .v2-wish-text{text-wrap:pretty;}
+.field input::placeholder,.field textarea::placeholder{font-style:italic;}
+.program{padding-bottom:0 !important;}
+section.sheet.attire{padding-top:0 !important;}
+.program .wrap{border-bottom-width:0 !important;padding-bottom:24px !important;}
+.attire .wrap{border-top-width:0 !important;padding-top:40px !important;}
+.program .wrap{box-shadow:inset 1px 1px 0 0 rgba(92,62,18,.55),inset -1px 0 0 0 rgba(92,62,18,.55) !important;border-bottom-left-radius:0 !important;border-bottom-right-radius:0 !important;}
+.attire .wrap{box-shadow:inset 1px -1px 0 0 rgba(92,62,18,.55),inset -1px 0 0 0 rgba(92,62,18,.55) !important;border-top-left-radius:0 !important;border-top-right-radius:0 !important;}
+.attire .wrap::after{content:"";position:absolute;left:50%;top:0;width:120px;margin-left:-60px;height:1px;background:linear-gradient(90deg,transparent,var(--gold-2),transparent);}
 </style>
 
 </head>
@@ -1468,7 +1513,7 @@ body.v6-paused .v6-count .pg { animation-play-state: paused; }
           <div class="person">
             <img src="img/groom-c.jpg" alt="Chú rể Dương Ngọc Châu" width="1000" height="1504" loading="lazy">
             <p class="kicker">Chú rể</p>
-            <h3>Dương Ngọc Châu</h3>
+            <h3>Dương<br>Ngọc Châu</h3>
             <p class="family"><span>Ông Dương Công Lịch</span><span>Bà Trịnh Thị Lẫm</span></p>
           </div>
           <div class="person">
@@ -1501,7 +1546,7 @@ body.v6-paused .v6-count .pg { animation-play-state: paused; }
       <div class="cal reveal" id="cal">
         <h2>Ngày <em class="foil">vui</em></h2>
         <p class="ngay num" aria-label="Thứ Sáu, ngày 1 tháng Một năm 2027"><span class="ngay-thu">Thứ Sáu</span><b class="ngay-so">01</b><span class="ngay-thang">Tháng Một · 2027</span></p>
-        <p class="lunar">Thứ Sáu, nhằm ngày 24 tháng 11 năm Bính Ngọ</p>
+        <p class="lunar">Nhằm ngày 24 tháng&nbsp;11 năm Bính&nbsp;Ngọ</p>
         <div class="cal-grid num" id="cal-grid" hidden></div>
       </div>
       <p class="countdown reveal num" id="countdown" hidden></p>
@@ -1513,7 +1558,7 @@ body.v6-paused .v6-count .pg { animation-play-state: paused; }
     <div class="venue-inner">
       <p class="kicker reveal">Địa điểm</p>
       <h2 class="reveal">Hidden Mansions Saigon Resort</h2>
-      <p class="addr reveal">112 Võ Thị Liễu, An Phú Đông, TP.HCM</p>
+      <p class="addr reveal">112 Võ Thị Liễu, An Phú Đông, TP.&nbsp;Hồ&nbsp;Chí&nbsp;Minh</p>
       <p class="time reveal">Đón khách từ 17:30</p>
       <div class="venue-actions reveal">
         <a class="btn solid" data-q="Hidden Mansions Saigon Resort, 112 Võ Thị Liễu, An Phú Đông" target="_blank" rel="noopener"><svg class="i"><use href="#i-pin"/></svg>Chỉ đường</a>
@@ -1567,14 +1612,14 @@ body.v6-paused .v6-count .pg { animation-play-state: paused; }
       <h2 class="reveal">Khoảnh <em class="foil">khắc</em></h2>
       <div class="album-grid">
         <button class="shot tall" type="button" aria-label="Phóng to ảnh 1"><img src="img/a10.jpg" alt="" loading="lazy"></button>
-        <button class="shot" type="button" aria-label="Phóng to ảnh 2"><img src="img/a2.jpg" alt="" loading="lazy"></button>
-        <button class="shot" type="button" aria-label="Phóng to ảnh 3"><img src="img/a3.jpg" alt="" loading="lazy"></button>
+        <button class="shot" type="button" aria-label="Phóng to ảnh 2"><img src="img/a5.jpg" alt="" loading="lazy"></button>
+        <button class="shot" type="button" aria-label="Phóng to ảnh 3"><img src="img/a2.jpg" alt="" loading="lazy"></button>
         <button class="shot wide" type="button" aria-label="Phóng to ảnh 4"><img src="img/a4.jpg" alt="" loading="lazy"></button>
-        <button class="shot" type="button" aria-label="Phóng to ảnh 5"><img src="img/a6.jpg" alt="" loading="lazy"></button>
-        <button class="shot" type="button" aria-label="Phóng to ảnh 6"><img src="img/a5.jpg" alt="" loading="lazy"></button>
-        <button class="shot wide" type="button" aria-label="Phóng to ảnh 7"><img src="img/a9.jpg" alt="" loading="lazy"></button>
+        <button class="shot" type="button" aria-label="Phóng to ảnh 5"><img src="img/a3.jpg" alt="" loading="lazy"></button>
+        <button class="shot" type="button" aria-label="Phóng to ảnh 6"><img src="img/a8.jpg" alt="" loading="lazy"></button>
+        <button class="shot" type="button" aria-label="Phóng to ảnh 7"><img src="img/a6.jpg" alt="" loading="lazy"></button>
         <button class="shot" type="button" aria-label="Phóng to ảnh 8"><img src="img/a7.jpg" alt="" loading="lazy"></button>
-        <button class="shot" type="button" aria-label="Phóng to ảnh 9"><img src="img/a8.jpg" alt="" loading="lazy"></button>
+        <button class="shot wide" type="button" aria-label="Phóng to ảnh 9"><img src="img/a9.jpg" alt="" loading="lazy"></button>
       </div>
     </div>
     <dialog class="viewer" id="viewer" aria-label="Xem ảnh">
@@ -1978,7 +2023,7 @@ document.getElementById('env').dataset.hold = '1500';
 ['img/kim.jpg', 'img/nhung-tron.jpg', 'img/hero.jpg'].forEach(function (src) { var i = new Image(); i.src = src; if (i.decode) { i.decode().catch(function () {}); } });
 
 (function () {
-  var pairs = ['hân hạnh', 'ngại ngùng', 'chúng mình', 'cạnh nhau', 'gam màu', 'trọn vẹn', 'chung một nhà', 'nhỏ bé', 'Thanh Trúc', 'Ngọc Châu', 'Kim Lan', 'Công Lịch', 'Thị Lẫm', 'dâu rể', 'thành hôn', 'khai tiệc', 'đón khách', 'tham dự', 'đến được', 'khung hình'];
+  var pairs = ['hân hạnh', 'ngại ngùng', 'chúng mình', 'cạnh nhau', 'cùng nhau', 'khuôn viên', 'gam màu', 'trọn vẹn', 'về chung một nhà', 'chung một nhà', 'nhỏ bé', 'Thanh Trúc', 'Ngọc Châu', 'Kim Lan', 'Công Lịch', 'Thị Lẫm', 'dâu rể', 'thành hôn', 'khai tiệc', 'đón khách', 'tham dự', 'đến được', 'khung hình'];
   var walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
   for (var n; (n = walker.nextNode());) {
     var t = n.nodeValue, u = t;
