@@ -131,7 +131,6 @@ function paintCardBackground(ctx, w, h, imgs) {
   ctx.fillStyle = g; ctx.fillRect(10 * k, mid - 3 * k, w - 20 * k, 6 * k);
   ctx.restore();
   monogram(ctx, imgs, w / 2, h * .82, 40 * k);
-  paintFoilText(ctx, imgs, '01 · 01 · 2027', `600 ${11 * k}px "Cormorant SC", serif`, w / 2, h * .82 + 34 * k, { letterSpacing: 3 * k + 'px' });
 }
 
 function textNodesOf(el) {
