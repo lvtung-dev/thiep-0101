@@ -1297,6 +1297,12 @@ section.sheet.attire{margin-top:0 !important;padding-top:64px !important;}
 [data-v2="pb-b"] .v2-acct-num{font-variant-numeric:lining-nums tabular-nums !important;color:var(--ink) !important;}
 [data-v2] .v2-wish + .v2-wish::before{border-color:rgba(150,112,58,.55) !important;}
 [data-v2] .v2-wish-text{text-wrap:balance;}
+/* đợt 5 */
+.rsvp .frame h2::after{display:none !important;}
+.swatches li{color:var(--gold-ink) !important;}
+.story-sign .amp{font:italic 500 .62em/1 var(--serif);vertical-align:.12em;}
+.program .kicker,.album .kicker,[data-v2="dd-b"] .kicker{display:block;text-align:center;margin:0 0 10px;}
+.album .kicker{color:var(--gold-3) !important;}
 .field input::placeholder,.field textarea::placeholder{font-style:italic;}
 </style>
 
@@ -1527,7 +1533,7 @@ section.sheet.attire{margin-top:0 !important;padding-top:64px !important;}
         <h2>Của <em class="foil">chúng mình</em></h2>
         <p class="story-text">Từ những lần hỏi han còn ngại&nbsp;ngùng, đến những buổi&nbsp;chiều đi cạnh nhau chẳng cần nói&nbsp;nhiều, chúng mình đã thương&nbsp;nhau qua từng điều nhỏ bé.</p>
       <p class="story-text story-text-2">Và rồi, chúng mình chọn cùng nhau về chung một nhà.</p>
-        <p class="story-sign">Châu &amp; Trúc</p>
+        <p class="story-sign">Châu <span class="amp">&amp;</span> Trúc</p>
       </div>
     </div>
   </section>
@@ -1560,6 +1566,7 @@ section.sheet.attire{margin-top:0 !important;padding-top:64px !important;}
   <section class="sheet" data-v2="dd-b">
     <div class="wrap">
       <div class="frame reveal">
+        <p class="kicker">Đến nơi</p>
         <h2>Đường đi <em>&amp; gửi xe</em></h2>
         <ol class="v2-steps">
           <li class="v2-step"><span class="v2-step-l">Cổng</span><p class="v2-step-v" data-v2-ph="gate"></p></li>
@@ -1575,6 +1582,7 @@ section.sheet.attire{margin-top:0 !important;padding-top:64px !important;}
 
   <section class="sheet program" id="lich-trinh">
     <div class="wrap">
+      <p class="kicker reveal">Tiệc cưới</p>
       <h2 class="reveal">Lịch <em class="foil">trình</em></h2>
       <ol class="steps">
         <li class="step reveal"><svg class="step-i" aria-hidden="true"><use href="#ic-arch"/></svg><span class="step-t num">17:30</span><span class="step-n">Đón khách</span></li>
@@ -1600,6 +1608,7 @@ section.sheet.attire{margin-top:0 !important;padding-top:64px !important;}
 
   <section class="sheet album" id="album">
     <div class="wrap">
+      <p class="kicker reveal">Album</p>
       <h2 class="reveal">Khoảnh <em class="foil">khắc</em></h2>
       <div class="album-grid">
         <button class="shot tall" type="button" aria-label="Phóng to ảnh 1"><img src="img/a10.jpg" alt="" loading="lazy"></button>
