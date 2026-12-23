@@ -79,7 +79,10 @@
   namesEl.value = localStorage.getItem('tl-names') || '';
   msgEl.value = localStorage.getItem('tl-msg') || DEFAULT_MSG;
 
-  function linkFor(name) { return BASE + '?to=' + encodeURIComponent(name); }
+  /* App chat cắt ! ) ' ở cuối link khi tự nhận link → mã hoá cả các ký tự encodeURIComponent để nguyên. */
+  function linkFor(name) {
+    return BASE + '?to=' + encodeURIComponent(name).replace(/[!'()*]/g, function (c) { return '%' + c.charCodeAt(0).toString(16).toUpperCase(); });
+  }
   /* Lời chào bỏ "+" / "& ..." ở cuối: "Chào Thảo +," đọc lên lạ. */
   function greetingName(name) { return name.replace(/\s*(\+.*|&.*)$/, '').trim() || name; }
   function inviteText(g) { return msgEl.value.split('{tên}').join(greetingName(g.name)).split('{link}').join(g.link); }
